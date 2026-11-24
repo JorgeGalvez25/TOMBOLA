@@ -73,19 +73,19 @@ export default function TombolaPro() {
       />
 
       <main className="escenario">
-        <Wheel
-          premios={restantes}
-          anguloRef={anguloRef}
-          dibujarRef={dibujarRef}
-          puedeGirar={puedeGirar}
-          onGirar={girar}
-        />
-
         <ControlesGiro
           hayPremios={restantes.length > 0}
           girando={girando}
           anunciando={Boolean(ganador)}
           estatus={estatus}
+          onGirar={girar}
+        />
+
+        <Wheel
+          premios={restantes}
+          anguloRef={anguloRef}
+          dibujarRef={dibujarRef}
+          puedeGirar={puedeGirar}
           onGirar={girar}
         />
       </main>

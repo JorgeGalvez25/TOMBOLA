@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TAU, arcoDe } from '../utils/geometria.js';
+import { colorSector, colorTextoSobre } from '../utils/premios.js';
 
 const RADIO_CUBO = 20;
 
@@ -78,15 +79,16 @@ export default function Wheel({ premios, anguloRef, dibujarRef, puedeGirar, onGi
 
     if (premios.length === 1) {
       const premio = premios[0];
+      const fondo = colorSector(premio, 0, 1);
       ctx.beginPath();
-      ctx.fillStyle = premio.color;
+      ctx.fillStyle = fondo;
       ctx.arc(centro, centro, radio, 0, TAU);
       ctx.fill();
       ctx.strokeStyle = '#000';
       ctx.lineWidth = 5;
       ctx.stroke();
 
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = colorTextoSobre(fondo);
       ctx.font = `bold ${Math.max(16, medida * 0.048)}px Arial`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -101,8 +103,9 @@ export default function Wheel({ premios, anguloRef, dibujarRef, puedeGirar, onGi
     premios.forEach((premio, i) => {
       const desde = i * arco;
 
+      const fondo = colorSector(premio, i, numSecciones);
       ctx.beginPath();
-      ctx.fillStyle = premio.color;
+      ctx.fillStyle = fondo;
       ctx.moveTo(centro, centro);
       ctx.arc(centro, centro, radio, desde, desde + arco);
       ctx.lineTo(centro, centro);
@@ -114,7 +117,7 @@ export default function Wheel({ premios, anguloRef, dibujarRef, puedeGirar, onGi
       ctx.save();
       ctx.translate(centro, centro);
       ctx.rotate(desde + arco / 2);
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = colorTextoSobre(fondo);
       ctx.font = `bold ${fuente}px Arial`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';

@@ -99,7 +99,14 @@ export default function WinnerModal({ ganador, fotoDe, onCerrar }) {
           />
         </div>
 
-        <h3 className="nombre-premio" id="nombre-ganador">{premio.nombre}</h3>
+        <h3 className="nombre-premio" id="nombre-ganador">
+          {premio.numero && premio.nombre === premio.numero
+            ? `Número ${premio.numero}`
+            : premio.nombre}
+        </h3>
+        {premio.descripcion && (
+          <p className="descripcion-premio">{premio.descripcion}</p>
+        )}
 
         <button
           type="button"

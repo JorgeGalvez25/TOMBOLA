@@ -27,7 +27,9 @@ Un arreglo de objetos. Solo `nombre` es obligatorio.
 
 | Campo    | Obligatorio | Valor por defecto            | Notas |
 |----------|-------------|------------------------------|-------|
-| `nombre` | Sí          | —                            | Texto que se dibuja en el sector. |
+| `nombre` | Sí, si no hay `numero` | `numero`          | Texto que se dibuja en el sector. |
+| `numero` | No          | —                            | Número de rifa. Se dibuja en el sector (antepuesto a `nombre` si existe). |
+| `descripcion` | No     | —                            | Se muestra bajo la foto en el anuncio del ganador y en las descargas. |
 | `color`  | No          | Color rotativo de la paleta  | Hexadecimal (`#RGB` o `#RRGGBB`). |
 | `imagen` | No          | `default.jpeg`               | Nombre de archivo dentro de `public/assets/img/`. También se acepta `Imagen`. |
 | `audio`  | No          | `aplausos.mp3`               | Nombre de archivo dentro de `public/assets/audio/`. |

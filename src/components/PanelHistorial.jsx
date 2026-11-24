@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { etiquetaCompleta } from '../utils/exportar.js';
 
 const formatoHora = new Intl.DateTimeFormat('es-MX', {
   hour: '2-digit',
@@ -66,7 +67,9 @@ export default function PanelHistorial({ historial, abierto, onCerrar }) {
                   style={{ backgroundColor: premio.color }}
                   aria-hidden="true"
                 />
-                <span className="historial-nombre">{premio.nombre}</span>
+                <span className="historial-nombre" title={etiquetaCompleta(premio)}>
+                  {etiquetaCompleta(premio)}
+                </span>
                 <span className="historial-hora">{horaDe(premio.ganadoEn)}</span>
               </li>
             ))}

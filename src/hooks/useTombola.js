@@ -15,7 +15,7 @@ import {
   indiceBajoFlecha,
   normalizar,
 } from '../utils/geometria.js';
-import { aleatorioEntre, enteroAleatorio, validarPremios } from '../utils/premios.js';
+import { aleatorioEntre, colorSector, enteroAleatorio, validarPremios } from '../utils/premios.js';
 import { useAudio, usePrecargaImagenes } from './useAudio.js';
 import {
   borrarEstadoGuardado,
@@ -145,7 +145,11 @@ export function useTombola(dibujarRef) {
     setGirando(false);
 
     reproducirPremio(premio.audio);
-    setHistorial((prev) => [...prev, { ...premio, ganadoEn: new Date().toISOString() }]);
+    // El historial guarda el color con el que se vio el sector al ganar.
+    setHistorial((prev) => [
+      ...prev,
+      { ...premio, color: colorSector(premio, indice, total), ganadoEn: new Date().toISOString() },
+    ]);
     setGanador({
       premio,
       indice,

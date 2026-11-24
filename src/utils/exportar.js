@@ -6,13 +6,15 @@ const horaDe = (iso) => {
   return Number.isNaN(fecha.getTime()) ? '' : ` (${formatoHora.format(fecha)})`;
 };
 
+export const etiquetaCompleta = (p) => (p.descripcion ? `${p.nombre} - ${p.descripcion}` : p.nombre);
+
 export function textoSorteados(historial) {
-  const lineas = historial.map((p, i) => `${i + 1}. ${p.nombre}${horaDe(p.ganadoEn)}`);
+  const lineas = historial.map((p, i) => `${i + 1}. ${etiquetaCompleta(p)}${horaDe(p.ganadoEn)}`);
   return [`SORTEADOS (${historial.length}) - ${formatoFecha.format(new Date())}`, '', ...lineas].join('\n');
 }
 
 export function textoPendientes(restantes) {
-  const lineas = restantes.map((p) => `- ${p.nombre}`);
+  const lineas = restantes.map((p) => `- ${etiquetaCompleta(p)}`);
   return [`PENDIENTES (${restantes.length}) - ${formatoFecha.format(new Date())}`, '', ...lineas].join('\n');
 }
 

@@ -25,7 +25,16 @@ export const MS_ENTRE_TICKS = 40;
 
 export const CLAVE_ALMACENAMIENTO = 'tombola-estado-v1';
 
+// Paleta de la posada (cascanueces). Alterna tonos rojizos con no rojizos para
+// que los vecinos se distingan; el texto se elige claro u oscuro por sector.
 export const PALETA_COLORES = [
-  '#FF5252', '#FFEB3B', '#2196F3', '#4CAF50',
-  '#FF9800', '#E91E63', '#00BCD4', '#9C27B0',
+  '#5B1F24', // burgundy
+  '#E2D8C7', // warm beige
+  '#7A4E36', // walnut brown
+  '#5A6248', // olive green
+  '#A25A3F', // terracotta
+  '#B4935A', // antique brass
 ];
+
+export const TEXTO_CLARO = '#FFF8EC';
+export const TEXTO_OSCURO = '#1A1A1A';

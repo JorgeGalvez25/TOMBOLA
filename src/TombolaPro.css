@@ -151,22 +151,25 @@ html, body, #root {
 .escenario {
   flex: 1 1 auto;
   min-height: 0; /* imprescindible para que el hijo flexible pueda encogerse */
+  --ancho-controles: clamp(170px, 18vw, 260px);
+  position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 12px 50px 16px;
+  padding: 8px 16px;
 }
 
-/* Cuadrada y tan grande como permita el espacio libre. Al no fijar un tamaño en
-   vh o vw, se adapta igual a una pantalla horizontal, vertical o a una tableta. */
+/* Los controles van pegados a la izquierda y la rueda queda centrada en la
+   pantalla, usando todo el alto libre. El ancho máximo reserva a cada lado el
+   hueco de los controles (más la flecha) para que nunca se encimen. */
 .contenedor-tombola {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 1 auto;
+  height: 100%;
+  min-width: 0;
   aspect-ratio: 1 / 1;
-  max-width: 100%;
+  max-width: calc(100% - 2 * (var(--ancho-controles) + 40px));
 }
 
 .contenedor-tombola.clicable {
@@ -210,9 +213,13 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-height: 92px; /* reserva el hueco para que la rueda no salte al aparecer el botón */
+  gap: 12px;
+  position: absolute;
+  left: 16px;
+  bottom: 24px;
+  width: var(--ancho-controles);
   justify-content: center;
+  z-index: 10;
 }
 
 #btnGirar {
@@ -220,7 +227,8 @@ html, body, #root {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 14px 56px 12px;
+  width: 100%;
+  padding: 18px 12px 14px;
   font-size: clamp(20px, 2.4vw, 30px);
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -243,6 +251,20 @@ html, body, #root {
   opacity: 0.65;
 }
 
+/* El botón no se ve: se gira con Enter o tocando la rueda. Sigue en el DOM
+   (visualmente oculto) para teclado y lectores de pantalla. */
+#btnGirar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 #btnGirar:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 0 #1e8449, 0 16px 30px rgba(46, 204, 113, 0.5);
@@ -259,7 +281,7 @@ html, body, #root {
   text-align: center;
   font-weight: bold;
   font-size: 15px;
-  max-width: 70vw;
+  max-width: 100%;
 }
 
 .estatus--info  { color: #f1c40f; }
@@ -442,6 +464,13 @@ html, body, #root {
   margin-bottom: 18px;
 }
 
+.descripcion-premio {
+  font-size: clamp(18px, 2.4vw, 26px);
+  font-weight: 600;
+  color: #f1c40f;
+  margin: -8px 0 18px;
+}
+
 .btn-cerrar-modal {
   margin-bottom: 12px;
   padding: 12px 28px;
@@ -544,19 +573,31 @@ html, body, #root {
   .main-header {
     padding: 6px 12px;
   }
-  #btnGirar {
-    padding: 14px 32px;
-  }
 }
 
 /* Pantallas muy bajas (proyectores 4:3, ventanas reducidas) */
-@media (max-height: 560px) {
+/* En vertical (celular o tableta parada) el ancho es lo que limita: los
+   controles vuelven a quedar debajo de la rueda. */
+@media (orientation: portrait) {
+  .escenario {
+    flex-direction: column-reverse;
+    padding: 10px 50px 12px;
+    gap: 12px;
+  }
+  .contenedor-tombola {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+  }
   .controles-flotantes {
-    min-height: 62px;
+    position: static;
+    transform: none;
+    width: auto;
   }
-  #btnGirar {
-    padding: 10px 32px;
-  }
+}
+
+@media (max-height: 560px) {
   .estatus {
     display: none;
   }
