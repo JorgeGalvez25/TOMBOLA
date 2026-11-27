@@ -1,5 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { PALETA_COLORES } from '../constantes.js';
+// Tonos brillantes de la misma temática navideña: la paleta de la rueda es
+// oscura y se pierde sobre el fondo burgundy del anuncio.
+const COLORES_CONFETI = [
+  '#F4C542', // dorado
+  '#FFF8EC', // crema
+  '#E53935', // rojo navidad
+  '#43A047', // verde pino
+  '#D4AF37', // latón brillante
+  '#E0E0E0', // plata
+];
 
 const NUM_PARTICULAS = 160;
 const GRAVEDAD = 0.22;
@@ -21,7 +30,7 @@ function crearParticula(ancho, alto) {
     vy: Math.sin(angulo) * fuerza,
     ancho: aleatorio(6, 12),
     alto: aleatorio(8, 16),
-    color: PALETA_COLORES[Math.floor(Math.random() * PALETA_COLORES.length)],
+    color: COLORES_CONFETI[Math.floor(Math.random() * COLORES_CONFETI.length)],
     giro: aleatorio(0, Math.PI * 2),
     velGiro: aleatorio(-0.2, 0.2),
   };
@@ -31,14 +40,13 @@ function crearParticula(ancho, alto) {
  * Lluvia de confeti sobre el anuncio del ganador.
  *
  * Es un canvas propio en lugar de una librería: son pocas líneas y evita sumar
- * una dependencia al proyecto. Se desactiva si el sistema pide menos animación.
+ * una dependencia al proyecto. Se muestra aunque el sistema pida menos
+ * animación: en la posada el equipo del proyector suele traerla desactivada.
  */
 export default function Confeti() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 

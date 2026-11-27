@@ -1,256 +1,318 @@
 [
   {
     "numero": 1,
-    "descripcion": "HORNO-FREIDORA HAMILTON BEACH"
+    "descripcion": "HORNO FREIDORA HAMILTON BEACH",
+    "imagen": "1.png"
   },
   {
     "numero": 2,
-    "descripcion": "PLANCHA VAPOR OSTER"
+    "descripcion": "PLANCHA DE VAPOR OSTER",
+    "imagen": "2.png"
   },
   {
     "numero": 3,
-    "descripcion": "UTENCILIOS PARA ASADOR"
+    "descripcion": "UTENSILIOS PARA ASADOR",
+    "imagen": "3.png"
   },
   {
     "numero": 4,
-    "descripcion": "MONEDERO"
+    "descripcion": "MONEDERO DE LIVERPOOL",
+    "imagen": "4.png"
   },
   {
     "numero": 5,
-    "descripcion": "ROBOT ASPIRADORA Y TRAPEADOR"
+    "descripcion": "ROBOT ASPIRADORA",
+    "imagen": "5.png"
   },
   {
     "numero": 6,
-    "descripcion": "CAMARA FUJIFILM INSTANTANEA MINI"
+    "descripcion": "CÁMARA INSTANTÁNEA",
+    "imagen": "6.png"
   },
   {
     "numero": 7,
-    "descripcion": "MALETA GRANGLER"
+    "descripcion": "MALETA WRANGLER",
+    "imagen": "7.png"
   },
   {
     "numero": 8,
-    "descripcion": "MOCHILA DE VIAJE"
+    "descripcion": "MOCHILA PARA VIAJE",
+    "imagen": "8.png"
   },
   {
     "numero": 9,
-    "descripcion": "TABLET SAMSUNG GALAXI TAB A12",
+    "descripcion": "TABLET SAMSUNG",
+    "imagen": "9.png",
     "audio": "sonido.mp3"
   },
   {
     "numero": 10,
-    "descripcion": "HUAWEI SMART WATCH BAND 11 PRO"
+    "descripcion": "SMARTWATCH HUAWEI",
+    "imagen": "10.png"
   },
   {
     "numero": 11,
-    "descripcion": "ASPIRADORA KARCHER"
+    "descripcion": "ASPIRADORA KÄRCHER",
+    "imagen": "11.png"
   },
   {
     "numero": 12,
-    "descripcion": "XIAOMI AUDIFONOS + XIAOMI SMART WATCH"
+    "descripcion": "COMBO DE AUDÍFONOS Y SMARTWATCH XIAOMI",
+    "imagen": "12.png"
   },
   {
     "numero": 13,
-    "descripcion": "NUTRIBULET PORTATIL"
+    "descripcion": "NUTRIBULLET PORTÁTIL",
+    "imagen": "13.png"
   },
   {
     "numero": 14,
-    "descripcion": "PLANCHA VAPOR OSTER"
+    "descripcion": "PLANCHA DE VAPOR OSTER",
+    "imagen": "14.png"
   },
   {
     "numero": 15,
-    "descripcion": "CALEFACTOR + COBERTOR MATRIMONIAL"
+    "descripcion": "CALEFACTOR Y COBERTOR MATRIMONIAL",
+    "imagen": "15.png"
   },
   {
     "numero": 16,
-    "descripcion": "NUTRIBULET"
+    "descripcion": "NUTRIBULLET",
+    "imagen": "16.png"
   },
   {
     "numero": 17,
-    "descripcion": "LONCHERA + ALMACENADORES"
+    "descripcion": "COMBO DE LONCHERA Y CONTENEDORES",
+    "imagen": "17.png"
   },
   {
     "numero": 18,
-    "descripcion": "MALETA GRANGLER"
+    "descripcion": "MALETA WRANGLER",
+    "imagen": "18.png"
   },
   {
     "numero": 19,
-    "descripcion": "ASADOR CARBON CON RUEDAS",
+    "descripcion": "ASADOR",
+    "imagen": "19.png",
     "audio": "sonido.mp3"
   },
   {
     "numero": 20,
-    "descripcion": "ARRANCADOR Y COMPRESOR PARA AU"
+    "descripcion": "KIT DE ARRANCADOR CON COMPRESOR PARA AUTO",
+    "imagen": "20.png"
   },
   {
     "numero": 21,
-    "descripcion": "HIDROLAVADORA KARCHER"
+    "descripcion": "HIDROLAVADORA KÄRCHER",
+    "imagen": "21.png"
   },
   {
     "numero": 22,
-    "descripcion": "CAMARA FUJIFILM INSTANTANEA MINI"
+    "descripcion": "CÁMARA INSTANTÁNEA",
+    "imagen": "22.png"
   },
   {
     "numero": 23,
-    "descripcion": "MOCHILA DE VIAJE"
+    "descripcion": "MOCHILA PARA VIAJE",
+    "imagen": "23.png"
   },
   {
     "numero": 24,
-    "descripcion": "MALETA GRANGLER"
+    "descripcion": "MALETA WRANGLER",
+    "imagen": "24.png"
   },
   {
     "numero": 25,
-    "descripcion": "HIELERA 30q"
+    "descripcion": "HIELERA",
+    "imagen": "25.png"
   },
   {
     "numero": 26,
-    "descripcion": "MALETA GRANGLER"
+    "descripcion": "MALETA WRANGLER",
+    "imagen": "26.png"
   },
   {
     "numero": 27,
-    "descripcion": "CONTENEDORES"
+    "descripcion": "JUEGO DE RECIPIENTES DE VIDRIO",
+    "imagen": "27.png"
   },
   {
     "numero": 28,
-    "descripcion": "SILLA PLEGABLE + SILLA PLEGABLE"
+    "descripcion": "DOS SILLAS PLEGABLES",
+    "imagen": "28.png"
   },
   {
     "numero": 29,
-    "descripcion": "TELEVICION PHILIPS 55",
+    "descripcion": "TELEVISIÓN PHILIPS DE 55 PULGADAS",
+    "imagen": "29.png",
     "audio": "sonido.mp3"
   },
   {
     "numero": 30,
-    "descripcion": "LICUADORA NINJA"
+    "descripcion": "LICUADORA NINJA",
+    "imagen": "30.png"
   },
   {
     "numero": 31,
-    "descripcion": "FREIDORA OSTER"
+    "descripcion": "FREIDORA OSTER",
+    "imagen": "31.png"
   },
   {
     "numero": 32,
-    "descripcion": "ASPIRADORA KARCHER"
+    "descripcion": "ASPIRADORA KÄRCHER",
+    "imagen": "32.png"
   },
   {
     "numero": 33,
-    "descripcion": "ASADOR CARBON PLEGABLE"
+    "descripcion": "ASADOR PLEGABLE",
+    "imagen": "33.png"
   },
   {
     "numero": 34,
-    "descripcion": "CALEFACTOR + COBERTOR MATRIMONIAL"
+    "descripcion": "CALEFACTOR Y COBERTOR MATRIMONIAL",
+    "imagen": "34.png"
   },
   {
     "numero": 35,
-    "descripcion": "CONTENEDORES"
+    "descripcion": "JUEGO DE RECIPIENTES DE VIDRIO",
+    "imagen": "35.png"
   },
   {
     "numero": 36,
-    "descripcion": "NUTRIBULET PORTATIL"
+    "descripcion": "NUTRIBULLET PORTÁTIL",
+    "imagen": "36.png"
   },
   {
     "numero": 37,
-    "descripcion": "XIAOMI AUDIFONOS + XIAOMI SMART WATCH"
+    "descripcion": "COMBO DE AUDÍFONOS Y SMARTWATCH XIAOMI",
+    "imagen": "37.png"
   },
   {
     "numero": 38,
-    "descripcion": "ARRANCADOR Y COMPRESOR PARA AU"
+    "descripcion": "KIT DE ARRANCADOR CON COMPRESOR PARA AUTO",
+    "imagen": "38.png"
   },
   {
     "numero": 39,
-    "descripcion": "ASADOR CARBON CON RUEDAS",
+    "descripcion": "ASADOR",
+    "imagen": "39.png",
     "audio": "sonido.mp3"
   },
   {
     "numero": 40,
-    "descripcion": "UTENCILIOS PARA ASADOR"
+    "descripcion": "UTENSILIOS PARA ASADOR",
+    "imagen": "40.png"
   },
   {
     "numero": 41,
-    "descripcion": "PLANCHA VAPOR OSTER"
+    "descripcion": "PLANCHA DE VAPOR OSTER",
+    "imagen": "41.png"
   },
   {
     "numero": 42,
-    "descripcion": "MALETA GRANGLER"
+    "descripcion": "MALETA WRANGLER",
+    "imagen": "42.png"
   },
   {
     "numero": 43,
-    "descripcion": "HUAWEI SMART WATCH BAND 11 PRO"
+    "descripcion": "SMARTWATCH HUAWEI",
+    "imagen": "43.png"
   },
   {
     "numero": 44,
-    "descripcion": "NUTRIBULET"
+    "descripcion": "NUTRIBULLET",
+    "imagen": "44.png"
   },
   {
     "numero": 45,
-    "descripcion": "OLLA DE LENTO COCIMIENTO 2.8 LTS"
+    "descripcion": "OLLA DE COCCIÓN 2.8 LITROS",
+    "imagen": "45.png"
   },
   {
     "numero": 46,
-    "descripcion": "HIDROLAVADORA INALAMBRICA"
+    "descripcion": "HIDROLAVADORA PORTÁTIL ELÉCTRICA",
+    "imagen": "46.png"
   },
   {
     "numero": 47,
-    "descripcion": "HIELERA 30q"
+    "descripcion": "HIELERA",
+    "imagen": "47.png"
   },
   {
     "numero": 48,
-    "descripcion": "SILLA PLEGABLE + SILLA PLEGABLE"
+    "descripcion": "DOS SILLAS PLEGABLES",
+    "imagen": "48.png"
   },
   {
     "numero": 49,
-    "descripcion": "TABLET SAMSUNG GALAXI TAB A11",
+    "descripcion": "TABLET SAMSUNG",
+    "imagen": "49.png",
     "audio": "sonido.mp3"
   },
   {
     "numero": 50,
-    "descripcion": "LONCHERA + ALMACENADORES"
+    "descripcion": "COMBO DE LONCHERA Y CONTENEDORES",
+    "imagen": "50.png"
   },
   {
     "numero": 51,
-    "descripcion": "ROBOT ASPIRADORA Y TRAPEADOR"
+    "descripcion": "ROBOT ASPIRADORA",
+    "imagen": "51.png"
   },
   {
     "numero": 52,
-    "descripcion": "ARRANCADOR Y COMPRESOR PARA AU"
+    "descripcion": "KIT DE ARRANCADOR CON COMPRESOR PARA AUTO",
+    "imagen": "52.png"
   },
   {
     "numero": 53,
-    "descripcion": "MONEDERO"
+    "descripcion": "MONEDERO DE WALMART",
+    "imagen": "53.png"
   },
   {
     "numero": 54,
-    "descripcion": "HORNO-FREIDORA HAMILTON BEACH"
+    "descripcion": "HORNO FREIDORA HAMILTON BEACH",
+    "imagen": "54.png"
   },
   {
     "numero": 55,
-    "descripcion": "ASADOR CARBON PLEGABLE"
+    "descripcion": "ASADOR PLEGABLE",
+    "imagen": "55.png"
   },
   {
     "numero": 56,
-    "descripcion": "OLLA DE LENTO COCIMIENTO 2.8 LTS"
+    "descripcion": "OLLA DE COCCIÓN 2.8 LITROS",
+    "imagen": "56.png"
   },
   {
     "numero": 57,
-    "descripcion": "MALETA GRANGLER"
+    "descripcion": "MALETA WRANGLER",
+    "imagen": "57.png"
   },
   {
     "numero": 58,
-    "descripcion": "HIDROLAVADORA INALAMBRICA"
+    "descripcion": "HIDROLAVADORA PORTÁTIL ELÉCTRICA",
+    "imagen": "58.png"
   },
   {
     "numero": 59,
-    "descripcion": "TELEVICION PHILIPS 55",
+    "descripcion": "TELEVISIÓN PHILIPS DE 55 PULGADAS",
+    "imagen": "59.png",
     "audio": "sonido.mp3"
   },
   {
     "numero": 60,
-    "descripcion": "LICUADORA NINJA"
+    "descripcion": "LICUADORA NINJA",
+    "imagen": "60.png"
   },
   {
     "numero": 61,
-    "descripcion": "HIDROLAVADORA KARCHER"
+    "descripcion": "HIDROLAVADORA KÄRCHER",
+    "imagen": "61.png"
   },
   {
     "numero": 62,
-    "descripcion": "CONTENEDORES"
+    "descripcion": "JUEGO DE RECIPIENTES DE VIDRIO",
+    "imagen": "62.png"
   }
 ]

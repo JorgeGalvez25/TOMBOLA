@@ -7,10 +7,11 @@ export const rutaImagen = (archivo) => `${BASE}assets/img/${archivo}`;
 export const AUDIO_TICK = 'tick.mp3';
 export const AUDIO_POR_DEFECTO = 'aplausos.mp3';
 export const IMAGEN_POR_DEFECTO = 'default.jpeg';
+export const IMAGEN_GRACIAS = 'gracias.jpg';
 
 // Duración del modal del ganador: más tiempo si el premio trae su propio audio.
-export const MS_ANUNCIO_CON_AUDIO_PROPIO = 10000;
-export const MS_ANUNCIO_ESTANDAR = 5000;
+export const MS_ANUNCIO_CON_AUDIO_PROPIO = 12000;
+export const MS_ANUNCIO_ESTANDAR = 7000;
 
 // El anuncio ignora el teclado un instante: con un botón físico de Enter en el
 // escenario, un segundo pulso nervioso cerraría el premio antes de poder leerlo.

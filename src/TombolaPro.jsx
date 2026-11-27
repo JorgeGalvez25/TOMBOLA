@@ -4,7 +4,7 @@ import HeaderMenu from './components/HeaderMenu.jsx';
 import PanelHistorial from './components/PanelHistorial.jsx';
 import Wheel from './components/Wheel.jsx';
 import WinnerModal from './components/WinnerModal.jsx';
-import { IMAGEN_POR_DEFECTO } from './constantes.js';
+import { IMAGEN_GRACIAS, IMAGEN_POR_DEFECTO, rutaImagen } from './constantes.js';
 import { useAtajoGiro } from './hooks/useAtajoGiro.js';
 import { useFotosLocales } from './hooks/useFotosLocales.js';
 import { useTombola } from './hooks/useTombola.js';
@@ -53,7 +53,8 @@ export default function TombolaPro() {
   useAtajoGiro(girar, puedeGirar && !historialAbierto);
 
   return (
-    <div className="tombola-app">
+    // El fondo va en línea para que respete la base de despliegue (/TOMBOLA/).
+    <div className="tombola-app" style={{ backgroundImage: `url(${rutaImagen('fondo.png')})` }}>
       <HeaderMenu
         hayDatos={originales.length > 0}
         girando={girando}
@@ -81,13 +82,23 @@ export default function TombolaPro() {
           onGirar={girar}
         />
 
-        <Wheel
-          premios={restantes}
-          anguloRef={anguloRef}
-          dibujarRef={dibujarRef}
-          puedeGirar={puedeGirar}
-          onGirar={girar}
-        />
+        {restantes.length === 0 ? (
+          <div className="contenedor-tombola">
+            <img
+              className="imagen-gracias"
+              src={rutaImagen(IMAGEN_GRACIAS)}
+              alt="¡Felicidades! Gracias por participar"
+            />
+          </div>
+        ) : (
+          <Wheel
+            premios={restantes}
+            anguloRef={anguloRef}
+            dibujarRef={dibujarRef}
+            puedeGirar={puedeGirar}
+            onGirar={girar}
+          />
+        )}
       </main>
 
       <PanelHistorial

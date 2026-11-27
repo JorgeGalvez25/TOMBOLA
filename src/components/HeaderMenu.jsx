@@ -64,7 +64,7 @@ export default function HeaderMenu({
 
   return (
     <header className="main-header">
-      <h1 id="tituloHeader">RULETA DE REGALOS</h1>
+      <h1 id="tituloHeader">POSADA GRUPO IMAGENSOFT 2026</h1>
 
       <div className="header-derecha">
         {hayDatos && (

@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { PALETA_COLORES, TEXTO_CLARO, rutaImagen } from '../constantes.js';
 import { TAU, arcoDe } from '../utils/geometria.js';
 import { colorSector, colorTextoSobre } from '../utils/premios.js';
 
-const RADIO_CUBO = 20;
+// El centro lleva el logo del evento: proporción del lado de la rueda.
+const PROPORCION_CENTRO = 0.15;
+const IMAGEN_CENTRO = 'centro.png';
+const radioCentro = (medida) => medida * PROPORCION_CENTRO;
 
 const tamanoFuente = (numSecciones) => {
   if (numSecciones > 50) return 12;
@@ -26,17 +30,19 @@ function dibujarEstadoVacio(ctx, lado) {
   const centro = lado / 2;
   ctx.clearRect(0, 0, lado, lado);
   ctx.beginPath();
-  ctx.fillStyle = '#f1c40f';
+  ctx.fillStyle = PALETA_COLORES[0];
   ctx.arc(centro, centro, centro - 15, 0, TAU);
   ctx.fill();
-  ctx.strokeStyle = '#000';
+  ctx.strokeStyle = PALETA_COLORES[5];
   ctx.lineWidth = 10;
   ctx.stroke();
-  ctx.fillStyle = '#000';
-  ctx.font = `bold ${Math.max(14, lado * 0.042)}px Arial`;
+  ctx.fillStyle = TEXTO_CLARO;
+  const fuente = Math.max(16, lado * 0.055);
+  ctx.font = `bold ${fuente}px Arial`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('ESPERANDO DATOS...', centro, centro);
+  ctx.fillText('¡MUCHAS GRACIAS', centro, centro - fuente * 0.7);
+  ctx.fillText('POR PARTICIPAR!', centro, centro + fuente * 0.7);
 }
 
 /**
@@ -52,6 +58,15 @@ export default function Wheel({ premios, anguloRef, dibujarRef, puedeGirar, onGi
   const canvasRef = useRef(null);
   const offscreenRef = useRef(null);
   const [lado, setLado] = useState(0);
+  const [logoCentro, setLogoCentro] = useState(null);
+
+  // Si el logo no existe o falla, el centro queda como un círculo blanco.
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => setLogoCentro(img);
+    img.src = rutaImagen(IMAGEN_CENTRO);
+    return () => { img.onload = null; };
+  }, []);
 
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
 
@@ -122,7 +137,7 @@ export default function Wheel({ premios, anguloRef, dibujarRef, puedeGirar, onGi
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(
-        textoQueCabe(ctx, premio.nombre, radio - RADIO_CUBO - 20),
+        textoQueCabe(ctx, premio.nombre, radio - radioCentro(medida) - 20),
         radio - 10,
         0,
       );
@@ -130,17 +145,35 @@ export default function Wheel({ premios, anguloRef, dibujarRef, puedeGirar, onGi
     });
   }, [premios]);
 
+  // Se dibuja fuera de la rotación: el logo queda derecho mientras la rueda gira.
   const dibujarCubo = useCallback((ctx, medida) => {
     if (premios.length < 2) return;
     const centro = medida / 2;
+    const r = radioCentro(medida);
+
+    // El logo es una insignia con transparencia y una cinta que sale del
+    // círculo: se dibuja completo, sin recorte, conservando su proporción.
+    if (logoCentro) {
+      const alto = r * 2;
+      const ancho = alto * (logoCentro.naturalWidth / logoCentro.naturalHeight);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = medida * 0.02;
+      ctx.drawImage(logoCentro, centro - ancho / 2, centro - alto / 2, ancho, alto);
+      ctx.restore();
+      return;
+    }
+
     ctx.beginPath();
-    ctx.fillStyle = '#fff534';
-    ctx.arc(centro, centro, RADIO_CUBO * (medida / 630), 0, TAU);
+    ctx.arc(centro, centro, r, 0, TAU);
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(centro, centro, r, 0, TAU);
+    ctx.strokeStyle = '#B4935A';
+    ctx.lineWidth = Math.max(3, medida * 0.008);
     ctx.stroke();
-  }, [premios.length]);
+  }, [premios.length, logoCentro]);
 
   // Rasteriza la rueda cada vez que cambian los premios o el tamaño.
   useEffect(() => {

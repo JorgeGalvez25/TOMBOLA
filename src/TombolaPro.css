@@ -24,6 +24,10 @@ html, body, #root {
   height: 100dvh;
   width: 100%;
   overflow: hidden;
+  background-color: #2C3123;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* ==========================================
@@ -36,16 +40,18 @@ html, body, #root {
   align-items: center;
   gap: 20px;
   padding: 6px 24px;
-  background-color: #fbf48a;
-  border-bottom: 2px solid #282c40;
+  background: linear-gradient(180deg, rgba(91, 31, 36, 0.95), rgba(60, 18, 22, 0.92));
+  border-bottom: 2px solid #B4935A;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
   z-index: 50;
 }
 
 #tituloHeader {
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(15px, 2vw, 26px);
-  font-weight: 800;
-  color: #382d03;
+  font-weight: 700;
+  color: #D9BC7E;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
   letter-spacing: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -63,7 +69,7 @@ html, body, #root {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  color: #382d03;
+  color: #E2D8C7;
   font-size: 14px;
   white-space: nowrap;
 }
@@ -172,6 +178,18 @@ html, body, #root {
   max-width: calc(100% - 2 * (var(--ancho-controles) + 40px));
 }
 
+/* Sustituye a la rueda al terminar el sorteo, en el mismo círculo; el recorte
+   redondo quita las esquinas cuadradas de la imagen. */
+.imagen-gracias {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 25px rgba(0, 0, 0, 0.7));
+}
+
 .contenedor-tombola.clicable {
   cursor: pointer;
 }
@@ -199,10 +217,24 @@ html, body, #root {
   height: 0;
   border-top: 20px solid transparent;
   border-bottom: 20px solid transparent;
-  border-right: 45px solid #ff3838;
+  border-right: 45px solid #B4935A;
   z-index: 20;
-  filter: drop-shadow(-2px 0 6px rgba(255, 56, 56, 0.9));
+  filter: drop-shadow(-2px 0 6px rgba(0, 0, 0, 0.6));
   pointer-events: none;
+}
+
+/* Relleno blanco: un triángulo más chico encima deja ver el latón como orilla.
+   La caja de .flecha mide 0×0 y su origen está en la punta. */
+.flecha::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: -13px;
+  width: 0;
+  height: 0;
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+  border-right: 31px solid #FFFFFF;
 }
 
 /* ==========================================
@@ -282,6 +314,14 @@ html, body, #root {
   font-weight: bold;
   font-size: 15px;
   max-width: 100%;
+}
+
+/* Va sobre el follaje del fondo: una placa oscura lo mantiene legible. */
+.estatus:not(:empty) {
+  background: rgba(44, 49, 35, 0.88);
+  border: 1px solid #B4935A;
+  border-radius: 10px;
+  padding: 8px 12px;
 }
 
 .estatus--info  { color: #f1c40f; }
@@ -396,7 +436,7 @@ html, body, #root {
 #anuncio-ganador {
   position: fixed;
   inset: 0;
-  background-color: rgba(10, 11, 16, 0.9);
+  background-color: rgba(36, 10, 13, 0.88); /* burgundy profundo */
   backdrop-filter: blur(8px);
   display: flex;
   justify-content: center;
@@ -419,8 +459,11 @@ html, body, #root {
 .card-ganador {
   position: relative;
   z-index: 2;
-  background: linear-gradient(145deg, #1c1f30, #131522);
-  border: 2px solid #f1c40f;
+  /* Estilo de la invitación: verde olivo con marco doble en latón. */
+  background: linear-gradient(160deg, #4A5139, #2C3123);
+  border: 3px solid #B4935A;
+  outline: 1px solid rgba(180, 147, 90, 0.6);
+  outline-offset: -10px;
   border-radius: 24px;
   padding: 32px;
   text-align: center;
@@ -429,14 +472,16 @@ html, body, #root {
   max-height: 92vh;
   overflow-y: auto;
   cursor: default;
-  box-shadow: 0 0 60px rgba(241, 196, 15, 0.35);
+  box-shadow: 0 0 60px rgba(180, 147, 90, 0.4), 0 20px 50px rgba(0, 0, 0, 0.6);
   animation: popUp 0.35s forwards ease-out;
 }
 
 .titulo-anuncio {
-  color: #f1c40f;
-  font-size: clamp(26px, 4vw, 40px);
-  font-weight: 900;
+  color: #D9BC7E;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(28px, 4.2vw, 44px);
+  font-weight: 700;
+  text-shadow: 0 2px 0 #5B1F24, 0 0 18px rgba(217, 188, 126, 0.35);
   margin-bottom: 18px;
   letter-spacing: 2px;
 }
@@ -447,8 +492,8 @@ html, body, #root {
   overflow: hidden;
   border-radius: 16px;
   margin-bottom: 18px;
-  border: 2px solid #282c40;
-  background-color: #0d0e15;
+  border: 2px solid #B4935A;
+  background-color: #E2D8C7;
 }
 
 .contenedor-img img {
@@ -459,15 +504,16 @@ html, body, #root {
 
 .nombre-premio {
   font-size: clamp(22px, 3.2vw, 34px);
+  font-family: Georgia, 'Times New Roman', serif;
   font-weight: 700;
-  color: #ffffff;
+  color: #F3ECDF;
   margin-bottom: 18px;
 }
 
 .descripcion-premio {
   font-size: clamp(18px, 2.4vw, 26px);
   font-weight: 600;
-  color: #f1c40f;
+  color: #D9BC7E;
   margin: -8px 0 18px;
 }
 
@@ -476,9 +522,9 @@ html, body, #root {
   padding: 12px 28px;
   font-size: 16px;
   font-weight: 700;
-  color: #0d0e15;
-  background: #f1c40f;
-  border: none;
+  color: #F3ECDF;
+  background: #5B1F24;
+  border: 2px solid #B4935A;
   border-radius: 12px;
   cursor: pointer;
   transition: filter 0.2s;
@@ -496,7 +542,7 @@ html, body, #root {
 
 .instruccion {
   font-size: 13px;
-  color: #8e94a8;
+  color: #C9BFA9;
 }
 
 /* ==========================================
@@ -565,6 +611,13 @@ html, body, #root {
     border-top-width: 14px;
     border-bottom-width: 14px;
     border-right-width: 32px;
+  }
+  .flecha::after {
+    left: 7px;
+    top: -9px;
+    border-top-width: 9px;
+    border-bottom-width: 9px;
+    border-right-width: 21px;
   }
   .contador-etiqueta,
   .contador-sep {

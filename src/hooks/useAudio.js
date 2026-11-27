@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { AUDIO_TICK, MS_ENTRE_TICKS, rutaAudio, rutaImagen } from '../constantes.js';
+import { AUDIO_POR_DEFECTO, AUDIO_TICK, MS_ENTRE_TICKS, rutaAudio, rutaImagen } from '../constantes.js';
 
 const TAMANO_POOL = 6;
 
@@ -56,6 +56,9 @@ export function useAudio() {
     detenerPremio();
     const audio = new Audio(rutaAudio(archivo));
     audio.volume = 0.4;
+    // Los aplausos se repiten hasta que cierra el modal para que no quede en
+    // silencio al final; los audios propios suenan una sola vez.
+    audio.loop = archivo === AUDIO_POR_DEFECTO;
     sonidoPremio.current = audio;
     audio.play().catch(() => {});
   }, [detenerPremio]);
