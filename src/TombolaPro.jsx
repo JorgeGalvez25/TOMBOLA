@@ -22,11 +22,12 @@ export default function TombolaPro() {
     historial,
     girando,
     cargando,
-    carga,
+    nivelCarga,
     ganador,
     estatus,
     premioSenalado,
     anguloRef,
+    barraRef,
     cargarArchivo,
     reiniciar,
     limpiarTodo,
@@ -83,7 +84,8 @@ export default function TombolaPro() {
           hayPremios={restantes.length > 0}
           girando={girando}
           cargando={cargando}
-          carga={carga}
+          nivelCarga={nivelCarga}
+          barraRef={barraRef}
           anunciando={Boolean(ganador)}
           estatus={estatus}
           senalado={premioSenalado}
@@ -104,7 +106,7 @@ export default function TombolaPro() {
             anguloRef={anguloRef}
             dibujarRef={dibujarRef}
             puedeGirar={puedeGirar}
-            temblando={cargando && carga >= 0.75}
+            temblando={nivelCarga >= 3}
             onIniciarCarga={iniciarCarga}
             onSoltarCarga={soltarCarga}
             onCancelarCarga={cancelarCarga}
