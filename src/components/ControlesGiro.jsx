@@ -4,8 +4,18 @@
  * anuncio, que es la señal de que le toca a la siguiente persona. El giro no
  * se puede detener: debe verse completo para que nadie dude del resultado.
  */
-export default function ControlesGiro({ hayPremios, girando, anunciando, estatus, senalado, onGirar }) {
+export default function ControlesGiro({
+  hayPremios,
+  girando,
+  cargando,
+  carga,
+  anunciando,
+  estatus,
+  senalado,
+  onGirar,
+}) {
   const mostrarGirar = hayPremios && !girando && !anunciando;
+  const porcentaje = Math.round(carga * 100);
 
   return (
     <div className="controles-flotantes">
@@ -21,10 +31,28 @@ export default function ControlesGiro({ hayPremios, girando, anunciando, estatus
         </div>
       )}
 
+      {hayPremios && (
+        <div className="barra-fuerza-bloque" aria-hidden={!cargando}>
+          <div
+            className={`barra-fuerza ${cargando ? 'barra-fuerza--cargando' : ''} ${cargando && carga >= 0.7 ? 'barra-fuerza--alta' : ''} ${cargando && carga >= 0.9 ? 'barra-fuerza--maxima' : ''}`}
+            role="progressbar"
+            aria-label="Fuerza del giro"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={porcentaje}
+          >
+            <div className="barra-fuerza-relleno" style={{ height: `${carga * 100}%` }} />
+            <div className="barra-fuerza-marca" style={{ bottom: '25%' }} />
+            <div className="barra-fuerza-marca" style={{ bottom: '50%' }} />
+            <div className="barra-fuerza-marca" style={{ bottom: '75%' }} />
+          </div>
+        </div>
+      )}
+
       {mostrarGirar && (
-        <button type="button" id="btnGirar" onClick={onGirar}>
+        <button type="button" id="btnGirar" onClick={() => onGirar()}>
           ¡GIRAR RUEDA!
-          <span className="btnGirar-atajo">o presiona Enter</span>
+          <span className="btnGirar-atajo">mantén Enter o la ruleta</span>
         </button>
       )}
 

@@ -21,6 +21,8 @@ export default function TombolaPro() {
     restantes,
     historial,
     girando,
+    cargando,
+    carga,
     ganador,
     estatus,
     premioSenalado,
@@ -29,6 +31,9 @@ export default function TombolaPro() {
     reiniciar,
     limpiarTodo,
     girar,
+    iniciarCarga,
+    soltarCarga,
+    cancelarCarga,
     cerrarModal,
   } = useTombola(dibujarRef);
 
@@ -49,9 +54,8 @@ export default function TombolaPro() {
 
   const puedeGirar = restantes.length > 0 && !girando && !ganador;
 
-  // Enter dispara el giro desde cualquier parte: el evento se opera con un solo
-  // botón físico, sin tener que apuntar con el ratón en cada turno.
-  useAtajoGiro(girar, puedeGirar && !historialAbierto);
+  // Enter o Espacio cargan la fuerza al mantenerlos presionados y sueltan al liberar.
+  useAtajoGiro(iniciarCarga, soltarCarga, cancelarCarga, puedeGirar && !historialAbierto);
 
   return (
     // El fondo va en línea para que respete la base de despliegue (/TOMBOLA/).
@@ -78,6 +82,8 @@ export default function TombolaPro() {
         <ControlesGiro
           hayPremios={restantes.length > 0}
           girando={girando}
+          cargando={cargando}
+          carga={carga}
           anunciando={Boolean(ganador)}
           estatus={estatus}
           senalado={premioSenalado}
@@ -98,7 +104,10 @@ export default function TombolaPro() {
             anguloRef={anguloRef}
             dibujarRef={dibujarRef}
             puedeGirar={puedeGirar}
-            onGirar={girar}
+            temblando={cargando && carga >= 0.75}
+            onIniciarCarga={iniciarCarga}
+            onSoltarCarga={soltarCarga}
+            onCancelarCarga={cancelarCarga}
           />
         )}
       </main>

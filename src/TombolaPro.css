@@ -192,6 +192,9 @@ html, body, #root {
 
 .contenedor-tombola.clicable {
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .contenedor-tombola.clicable:hover #tombola {
@@ -205,6 +208,10 @@ html, body, #root {
   border-radius: 50%;
   filter: drop-shadow(0 0 25px rgba(0, 0, 0, 0.7));
   transition: filter 0.25s ease;
+}
+
+#tombola.ruleta-temblando {
+  animation: vibrarRuleta 0.09s infinite linear;
 }
 
 /* La punta se apoya sobre el borde derecho de la rueda, que es el ángulo 0. */
@@ -349,6 +356,79 @@ html, body, #root {
 
 .indicador-numero--girando {
   border-color: #f1c40f;
+}
+
+/* Barra vertical de fuerza con paleta navideña. */
+.barra-fuerza-bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-end;
+  width: 65%;
+  user-select: none;
+}
+
+.barra-fuerza {
+  position: relative;
+  width: clamp(46px, 4.8vw, 68px);
+  height: clamp(170px, 34vh, 300px);
+  border: 3px solid #B4935A;
+  border-radius: 18px;
+  background: rgba(13, 14, 21, 0.82);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85), 0 6px 18px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.barra-fuerza--cargando {
+  border-color: #D9BC7E;
+  box-shadow:
+    inset 0 0 14px rgba(0, 0, 0, 0.8),
+    0 0 22px rgba(217, 188, 126, 0.65),
+    0 0 38px rgba(158, 42, 43, 0.45);
+}
+
+.barra-fuerza--alta {
+  animation: vibrarFuerza 0.09s infinite linear;
+}
+
+.barra-fuerza--maxima {
+  animation: vibrarFuerzaMax 0.06s infinite linear;
+}
+
+.barra-fuerza-relleno {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  border-radius: 14px;
+  background: linear-gradient(
+    0deg,
+    #5B1F24 0%,
+    #9E2A2B 14%,
+    #B4935A 28%,
+    #D9BC7E 42%,
+    #E2D8C7 52%,
+    #2E5A36 66%,
+    #5A6248 80%,
+    #A25A3F 92%,
+    #5B1F24 100%
+  );
+  background-size: 100% 300%;
+  animation: flujoNavideno 1.8s linear infinite;
+  box-shadow: 0 0 16px rgba(217, 188, 126, 0.45);
+}
+
+.barra-fuerza-marca {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  height: 2px;
+  background: rgba(255, 248, 236, 0.22);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .indicador-numero-etiqueta {
@@ -641,6 +721,39 @@ html, body, #root {
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
+@keyframes flujoNavideno {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 300%;
+  }
+}
+
+@keyframes vibrarFuerza {
+  0% { transform: translate(-3px, 1px) rotate(-1.2deg) scale(1.02); }
+  25% { transform: translate(3px, -1.5px) rotate(1.2deg) scale(1.02); }
+  50% { transform: translate(-2.5px, -1px) rotate(-0.8deg) scale(1.02); }
+  75% { transform: translate(2.5px, 1.5px) rotate(1deg) scale(1.02); }
+  100% { transform: translate(-3px, 1px) rotate(-1.2deg) scale(1.02); }
+}
+
+@keyframes vibrarFuerzaMax {
+  0% { transform: translate(-5px, 2px) rotate(-2deg) scale(1.04); }
+  25% { transform: translate(5px, -2.5px) rotate(2deg) scale(1.04); }
+  50% { transform: translate(-4px, -2px) rotate(-1.5deg) scale(1.04); }
+  75% { transform: translate(4.5px, 2px) rotate(1.8deg) scale(1.04); }
+  100% { transform: translate(-5px, 2px) rotate(-2deg) scale(1.04); }
+}
+
+@keyframes vibrarRuleta {
+  0% { transform: translate(-1.5px, 0.8px) rotate(-0.25deg); }
+  25% { transform: translate(1.5px, -1px) rotate(0.25deg); }
+  50% { transform: translate(-1px, -0.8px) rotate(-0.18deg); }
+  75% { transform: translate(1.2px, 1px) rotate(0.2deg); }
+  100% { transform: translate(-1.5px, 0.8px) rotate(-0.25deg); }
+}
+
 /* ==========================================
    RESPONSIVO
    ========================================== */
@@ -694,11 +807,21 @@ html, body, #root {
     align-self: center;
     width: clamp(100px, 26vw, 160px);
   }
+  .barra-fuerza-bloque {
+    align-self: center;
+    width: auto;
+  }
+  .barra-fuerza {
+    height: clamp(100px, 16vh, 150px);
+  }
 }
 
 @media (max-height: 560px) {
   .estatus {
     display: none;
+  }
+  .barra-fuerza {
+    height: clamp(110px, 26vh, 170px);
   }
 }
 

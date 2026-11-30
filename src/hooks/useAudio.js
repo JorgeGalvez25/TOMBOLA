@@ -1,83 +1,235 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { AUDIO_POR_DEFECTO, AUDIO_TICK, MS_ENTRE_TICKS, rutaAudio, rutaImagen } from '../constantes.js';
+import {
+  AUDIO_CARGA,
+  AUDIO_POR_DEFECTO,
+  AUDIO_SOLTAR,
+  AUDIO_TICK,
+  MS_ENTRE_TICKS,
+  rutaAudio,
+  rutaImagen,
+} from '../constantes.js';
 
-const TAMANO_POOL = 6;
+function detenerFuente(fuenteRef) {
+  const fuente = fuenteRef.current;
+  if (!fuente) return;
+  fuenteRef.current = null;
+  try {
+    fuente.stop();
+  } catch {
+    // La fuente ya pudo haber terminado.
+  }
+  try {
+    fuente.disconnect();
+  } catch {
+    // Ignorar si ya estaba desconectada.
+  }
+}
 
 /**
- * Sonido de la tómbola.
+ * Sonido de la tómbola sobre Web Audio API.
  *
- * El tick se reproduce decenas de veces por giro: se rota sobre un pool fijo de
- * instancias ya precargadas en vez de construir un Audio nuevo en cada sector,
- * que era lo que generaba cientos de descargas y objetos sin liberar.
+ * Cada sonido se decodifica una vez a `AudioBuffer` en memoria y se dispara
+ * mediante nodos `AudioBufferSourceNode` independientes, evitando cortes o
+ * contención cuando suenan en paralelo el resorte, los ticks y el festejo.
  */
 export function useAudio() {
-  const pool = useRef(null);
-  const siguiente = useRef(0);
-  const ultimoTick = useRef(0);
-  const sonidoPremio = useRef(null);
+  const ctxRef = useRef(null);
+  const buffersRef = useRef(new Map());
+  const cargandoRef = useRef(new Map());
+  const ultimoTickRef = useRef(0);
+  const fuenteCargaRef = useRef(null);
+  const fuentePremioRef = useRef(null);
+  const cargaTokenRef = useRef(0);
+  const premioTokenRef = useRef(0);
 
-  const obtenerPool = useCallback(() => {
-    if (pool.current === null) {
-      pool.current = Array.from({ length: TAMANO_POOL }, () => {
-        const audio = new Audio(rutaAudio(AUDIO_TICK));
-        audio.preload = 'auto';
-        audio.volume = 0.2;
-        return audio;
-      });
+  const obtenerContexto = useCallback(() => {
+    if (typeof window === 'undefined') return null;
+    if (!ctxRef.current) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      ctxRef.current = new Ctx();
     }
-    return pool.current;
+    if (ctxRef.current.state === 'suspended') {
+      ctxRef.current.resume().catch(() => {});
+    }
+    return ctxRef.current;
   }, []);
+
+  const cargarBuffer = useCallback(async (archivo) => {
+    const existente = buffersRef.current.get(archivo);
+    if (existente) return existente;
+
+    const pendiente = cargandoRef.current.get(archivo);
+    if (pendiente) return pendiente;
+
+    const ctx = obtenerContexto();
+    if (!ctx) return null;
+
+    const promesa = fetch(rutaAudio(archivo))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.arrayBuffer();
+      })
+      .then((datos) => ctx.decodeAudioData(datos))
+      .then((buffer) => {
+        buffersRef.current.set(archivo, buffer);
+        return buffer;
+      })
+      .catch((err) => {
+        console.warn(`No se pudo cargar el audio "${archivo}":`, err);
+        return null;
+      })
+      .finally(() => {
+        cargandoRef.current.delete(archivo);
+      });
+
+    cargandoRef.current.set(archivo, promesa);
+    return promesa;
+  }, [obtenerContexto]);
+
+  const reproducirBuffer = useCallback((buffer, { volumen = 1, loop = false, playbackRate = 1, offset = 0 } = {}) => {
+    const ctx = obtenerContexto();
+    if (!ctx || !buffer) return null;
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = loop;
+    source.playbackRate.value = playbackRate;
+
+    const gain = ctx.createGain();
+    gain.gain.value = volumen;
+
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.start(0, offset);
+    return source;
+  }, [obtenerContexto]);
 
   const reproducirTick = useCallback(() => {
     const ahora = performance.now();
-    if (ahora - ultimoTick.current < MS_ENTRE_TICKS) return;
-    ultimoTick.current = ahora;
+    if (ahora - ultimoTickRef.current < MS_ENTRE_TICKS) return;
+    ultimoTickRef.current = ahora;
 
-    const instancias = obtenerPool();
-    const audio = instancias[siguiente.current];
-    siguiente.current = (siguiente.current + 1) % instancias.length;
+    const buffer = buffersRef.current.get(AUDIO_TICK);
+    if (buffer) {
+      reproducirBuffer(buffer, { volumen: 0.2, playbackRate: 5.0 });
+      return;
+    }
 
-    audio.currentTime = 0;
-    // preservesPitch no existe en todos los navegadores; sin él el tick suena más grave.
-    if ('preservesPitch' in audio) audio.preservesPitch = false;
-    audio.playbackRate = 5.0;
-    audio.play().catch(() => {});
-  }, [obtenerPool]);
+    cargarBuffer(AUDIO_TICK);
+  }, [cargarBuffer, reproducirBuffer]);
+
+  const detenerCargaAudio = useCallback(() => {
+    cargaTokenRef.current += 1;
+    detenerFuente(fuenteCargaRef);
+  }, []);
+
+  const iniciarCargaAudio = useCallback(() => {
+    detenerCargaAudio();
+    const token = cargaTokenRef.current;
+    const inicioMs = performance.now();
+    obtenerContexto();
+
+    const buffer = buffersRef.current.get(AUDIO_CARGA);
+    if (buffer) {
+      fuenteCargaRef.current = reproducirBuffer(buffer, { volumen: 0.65 });
+      return;
+    }
+
+    cargarBuffer(AUDIO_CARGA).then((decodificado) => {
+      if (!decodificado || cargaTokenRef.current !== token) return;
+      const offset = Math.max(0, (performance.now() - inicioMs) / 1000);
+      if (offset >= decodificado.duration) return;
+      fuenteCargaRef.current = reproducirBuffer(decodificado, { volumen: 0.65, offset });
+    });
+  }, [detenerCargaAudio, obtenerContexto, cargarBuffer, reproducirBuffer]);
+
+  const reproducirSoltar = useCallback(() => {
+    obtenerContexto();
+    const buffer = buffersRef.current.get(AUDIO_SOLTAR);
+    if (buffer) {
+      reproducirBuffer(buffer, { volumen: 1.0 });
+      return;
+    }
+
+    cargarBuffer(AUDIO_SOLTAR).then((decodificado) => {
+      if (decodificado) reproducirBuffer(decodificado, { volumen: 1.0 });
+    });
+  }, [obtenerContexto, cargarBuffer, reproducirBuffer]);
 
   const detenerPremio = useCallback(() => {
-    const audio = sonidoPremio.current;
-    if (!audio) return;
-    audio.pause();
-    audio.currentTime = 0;
-    sonidoPremio.current = null;
+    premioTokenRef.current += 1;
+    detenerFuente(fuentePremioRef);
   }, []);
 
   const reproducirPremio = useCallback((archivo) => {
     detenerPremio();
-    const audio = new Audio(rutaAudio(archivo));
-    audio.volume = 0.4;
-    // Los aplausos se repiten hasta que cierra el modal para que no quede en
-    // silencio al final; los audios propios suenan una sola vez.
-    audio.loop = archivo === AUDIO_POR_DEFECTO;
-    sonidoPremio.current = audio;
-    audio.play().catch(() => {});
-  }, [detenerPremio]);
+    const token = premioTokenRef.current;
+    const loop = archivo === AUDIO_POR_DEFECTO;
+    obtenerContexto();
 
-  /** Deja el pool listo tras el primer gesto del usuario (política de autoplay). */
-  const prepararAudio = useCallback(() => {
-    obtenerPool().forEach((audio) => audio.load());
-  }, [obtenerPool]);
+    const buffer = buffersRef.current.get(archivo);
+    if (buffer) {
+      fuentePremioRef.current = reproducirBuffer(buffer, { volumen: 0.85, loop });
+      return;
+    }
 
-  useEffect(() => () => {
-    detenerPremio();
-    pool.current?.forEach((audio) => {
-      audio.pause();
-      audio.src = '';
+    cargarBuffer(archivo).then((decodificado) => {
+      if (!decodificado || premioTokenRef.current !== token) return;
+      fuentePremioRef.current = reproducirBuffer(decodificado, { volumen: 0.85, loop });
     });
-    pool.current = null;
-  }, [detenerPremio]);
+  }, [detenerPremio, obtenerContexto, cargarBuffer, reproducirBuffer]);
 
-  return { reproducirTick, reproducirPremio, detenerPremio, prepararAudio };
+  const precargarAudios = useCallback((archivos) => {
+    if (!ctxRef.current) return;
+    archivos.forEach((archivo) => {
+      if (archivo) cargarBuffer(archivo);
+    });
+  }, [cargarBuffer]);
+
+  /** Deja el AudioContext activo y los sonidos base decodificados tras el primer gesto. */
+  const prepararAudio = useCallback(() => {
+    obtenerContexto();
+    cargarBuffer(AUDIO_TICK);
+    cargarBuffer(AUDIO_CARGA);
+    cargarBuffer(AUDIO_SOLTAR);
+    cargarBuffer(AUDIO_POR_DEFECTO);
+  }, [obtenerContexto, cargarBuffer]);
+
+  useEffect(() => {
+    prepararAudio();
+    const desbloquear = () => {
+      obtenerContexto();
+    };
+    window.addEventListener('pointerdown', desbloquear, { capture: true, once: true });
+    window.addEventListener('keydown', desbloquear, { capture: true, once: true });
+
+    const buffers = buffersRef.current;
+    const cargando = cargandoRef.current;
+    return () => {
+      window.removeEventListener('pointerdown', desbloquear, { capture: true });
+      window.removeEventListener('keydown', desbloquear, { capture: true });
+      detenerCargaAudio();
+      detenerPremio();
+      buffers.clear();
+      cargando.clear();
+      if (ctxRef.current) {
+        ctxRef.current.close().catch(() => {});
+        ctxRef.current = null;
+      }
+    };
+  }, [prepararAudio, obtenerContexto, detenerCargaAudio, detenerPremio]);
+
+  return {
+    reproducirTick,
+    reproducirPremio,
+    detenerPremio,
+    prepararAudio,
+    precargarAudios,
+    iniciarCargaAudio,
+    detenerCargaAudio,
+    reproducirSoltar,
+  };
 }
 
 /**
