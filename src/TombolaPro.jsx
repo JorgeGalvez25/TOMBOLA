@@ -23,6 +23,7 @@ export default function TombolaPro() {
     girando,
     ganador,
     estatus,
+    premioSenalado,
     anguloRef,
     cargarArchivo,
     reiniciar,
@@ -79,6 +80,7 @@ export default function TombolaPro() {
           girando={girando}
           anunciando={Boolean(ganador)}
           estatus={estatus}
+          senalado={premioSenalado}
           onGirar={girar}
         />
 

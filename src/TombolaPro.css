@@ -247,8 +247,11 @@ html, body, #root {
   align-items: center;
   gap: 12px;
   position: absolute;
-  left: 16px;
-  bottom: 24px;
+  /* Separado de la orilla para no tapar el adorno del fondo. */
+  left: 4%;
+  /* A media altura, alineado con la flecha y el centro de la rueda. */
+  top: 50%;
+  transform: translateY(-50%);
   width: var(--ancho-controles);
   justify-content: center;
   z-index: 10;
@@ -322,6 +325,45 @@ html, body, #root {
   border: 1px solid #B4935A;
   border-radius: 10px;
   padding: 8px 12px;
+}
+
+/* Número bajo la flecha: en la rueda el texto gira y no se alcanza a leer. */
+.indicador-numero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Pegado al lado derecho de la columna: más cerca de la rueda sin encimarse. */
+  align-self: flex-end;
+  width: 65%;
+  aspect-ratio: 1 / 1;
+  max-height: 30vh;
+  border: 3px solid #B4935A;
+  border-radius: 16px;
+  color: #D9BC7E;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.6);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicador-numero--girando {
+  border-color: #f1c40f;
+}
+
+.indicador-numero-etiqueta {
+  font-size: clamp(12px, 1.3vw, 18px);
+  letter-spacing: 3px;
+  opacity: 0.8;
+}
+
+.indicador-numero-valor {
+  font-size: clamp(40px, 6vw, 96px);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 8px;
 }
 
 .estatus--info  { color: #f1c40f; }
@@ -647,6 +689,10 @@ html, body, #root {
     position: static;
     transform: none;
     width: auto;
+  }
+  .indicador-numero {
+    align-self: center;
+    width: clamp(100px, 26vw, 160px);
   }
 }
 

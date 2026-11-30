@@ -46,6 +46,8 @@ export function useTombola(dibujarRef) {
   const anguloRef = useRef(0);
   const animacionRef = useRef(null);
   const ultimoSectorRef = useRef(-1);
+  // Sector bajo la flecha: solo cambia al cruzar de sector, no en cada cuadro.
+  const [indiceFlecha, setIndiceFlecha] = useState(0);
 
   const { reproducirTick, reproducirPremio, detenerPremio, prepararAudio } = useAudio();
 
@@ -142,6 +144,7 @@ export function useTombola(dibujarRef) {
     }
 
     dibujar(anguloParaIndice(indice, total));
+    setIndiceFlecha(indice);
     setGirando(false);
 
     reproducirPremio(premio.audio);
@@ -189,6 +192,7 @@ export function useTombola(dibujarRef) {
       if (sector !== ultimoSectorRef.current) {
         reproducirTick();
         ultimoSectorRef.current = sector;
+        setIndiceFlecha(sector);
       }
 
       if (t < 1) {
@@ -202,6 +206,16 @@ export function useTombola(dibujarRef) {
     animacionRef.current = requestAnimationFrame(paso);
   }, [restantes, girando, ganador, prepararAudio, finalizar, dibujar, reproducirTick]);
 
+
+  // Al salir un premio la rueda se reacomoda sin girar: otro sector queda bajo la flecha.
+  useEffect(() => {
+    setIndiceFlecha(indiceBajoFlecha(anguloRef.current, restantes.length));
+  }, [restantes]);
+
+  const premioSenalado = useMemo(() => {
+    const premio = restantes[indiceFlecha];
+    return premio ? { texto: premio.numero || premio.nombre } : null;
+  }, [restantes, indiceFlecha]);
 
   // ---------------------------------------------------------------- MODAL
 
@@ -228,9 +242,9 @@ export function useTombola(dibujarRef) {
     if (mensaje) return mensaje;
     if (originales.length === 0) return { tipo: 'info', texto: 'Esperando archivo...' };
     if (restantes.length === 0) return { tipo: 'exito', texto: '¡RIFA FINALIZADA!' };
-    if (girando) return { tipo: 'info', texto: 'Girando...' };
-    return { tipo: 'info', texto: `Premios restantes: ${restantes.length}` };
-  }, [mensaje, originales.length, restantes.length, girando]);
+    // El conteo ya está en el encabezado ("N de M por sortear").
+    return { tipo: 'info', texto: '' };
+  }, [mensaje, originales.length, restantes.length]);
 
   return {
     originales,
@@ -239,6 +253,7 @@ export function useTombola(dibujarRef) {
     girando,
     ganador,
     estatus,
+    premioSenalado,
     anguloRef,
     cargarArchivo,
     reiniciar,

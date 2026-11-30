@@ -26,3 +26,6 @@ dist-ssr
 # Respaldo local, no se publica
 _codigo-muerto
 ejemplo-*.json
+premios-posadav2.json
+public/assets/img/gracias2.jpg
+public/assets/img/centro2.png
