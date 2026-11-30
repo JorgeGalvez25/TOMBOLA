@@ -4,18 +4,21 @@
  * anuncio, que es la señal de que le toca a la siguiente persona. El giro no
  * se puede detener: debe verse completo para que nadie dude del resultado.
  */
+const PROGRESO_ARIA = [0, 35, 70, 80, 95];
+
 export default function ControlesGiro({
   hayPremios,
   girando,
   cargando,
-  carga,
+  nivelCarga,
+  barraRef,
   anunciando,
   estatus,
   senalado,
   onGirar,
 }) {
   const mostrarGirar = hayPremios && !girando && !anunciando;
-  const porcentaje = Math.round(carga * 100);
+  const porcentaje = PROGRESO_ARIA[nivelCarga] ?? 0;
 
   return (
     <div className="controles-flotantes">
@@ -34,14 +37,14 @@ export default function ControlesGiro({
       {hayPremios && (
         <div className="barra-fuerza-bloque" aria-hidden={!cargando}>
           <div
-            className={`barra-fuerza ${cargando ? 'barra-fuerza--cargando' : ''} ${cargando && carga >= 0.7 ? 'barra-fuerza--alta' : ''} ${cargando && carga >= 0.9 ? 'barra-fuerza--maxima' : ''}`}
+            className={`barra-fuerza ${cargando ? 'barra-fuerza--cargando' : ''} ${nivelCarga >= 2 ? 'barra-fuerza--alta' : ''} ${nivelCarga >= 4 ? 'barra-fuerza--maxima' : ''}`}
             role="progressbar"
             aria-label="Fuerza del giro"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={porcentaje}
           >
-            <div className="barra-fuerza-relleno" style={{ height: `${carga * 100}%` }} />
+            <div ref={barraRef} className="barra-fuerza-relleno" />
             <div className="barra-fuerza-marca" style={{ bottom: '25%' }} />
             <div className="barra-fuerza-marca" style={{ bottom: '50%' }} />
             <div className="barra-fuerza-marca" style={{ bottom: '75%' }} />

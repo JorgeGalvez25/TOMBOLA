@@ -27,6 +27,13 @@ import {
   usePersistencia,
 } from './usePersistencia.js';
 
+function nivelParaProgreso(progreso) {
+  if (progreso >= 0.9) return 4;
+  if (progreso >= 0.75) return 3;
+  if (progreso >= 0.7) return 2;
+  return 1;
+}
+
 /**
  * Estado y mecánica de la tómbola.
  *
@@ -44,15 +51,17 @@ export function useTombola(dibujarRef) {
   const [restantes, setRestantes] = useState(guardado.current.restantes);
   const [historial, setHistorial] = useState(guardado.current.historial);
   const [girando, setGirando] = useState(false);
-  const [cargando, setCargando] = useState(false);
-  const [carga, setCarga] = useState(0);
+  const [nivelCarga, setNivelCarga] = useState(0);
   const [ganador, setGanador] = useState(null);
   const [mensaje, setMensaje] = useState(null);
 
+  const cargando = nivelCarga > 0;
   const anguloRef = useRef(0);
+  const barraRef = useRef(null);
   const animacionRef = useRef(null);
   const animCargaRef = useRef(null);
   const cargandoRef = useRef(false);
+  const nivelCargaRef = useRef(0);
   const inicioCargaRef = useRef(0);
   const ultimoSectorRef = useRef(-1);
   // Sector bajo la flecha: solo cambia al cruzar de sector, no en cada cuadro.
@@ -84,6 +93,13 @@ export function useTombola(dibujarRef) {
     anguloRef.current = angulo;
     dibujarRef.current?.(angulo, rapido);
   }, [dibujarRef]);
+
+  const actualizarBarra = useCallback((progreso) => {
+    const el = barraRef.current;
+    if (el) {
+      el.style.transform = `translate3d(0, ${(1 - progreso) * 100}%, 0)`;
+    }
+  }, []);
 
   // Un giro o carga en curso debe morir con el componente.
   useEffect(() => () => {
@@ -140,8 +156,9 @@ export function useTombola(dibujarRef) {
       animCargaRef.current = null;
     }
     cargandoRef.current = false;
-    setCargando(false);
-    setCarga(0);
+    nivelCargaRef.current = 0;
+    setNivelCarga(0);
+    actualizarBarra(0);
     detenerCargaAudio();
     anguloRef.current = 0;
     setRestantes(originales);
@@ -149,7 +166,7 @@ export function useTombola(dibujarRef) {
     setGanador(null);
     setMensaje(null);
     dibujar(0);
-  }, [originales, girando, dibujar, detenerCargaAudio]);
+  }, [originales, girando, actualizarBarra, dibujar, detenerCargaAudio]);
 
   const limpiarTodo = useCallback(() => {
     if (girando) return;
@@ -159,8 +176,9 @@ export function useTombola(dibujarRef) {
       animCargaRef.current = null;
     }
     cargandoRef.current = false;
-    setCargando(false);
-    setCarga(0);
+    nivelCargaRef.current = 0;
+    setNivelCarga(0);
+    actualizarBarra(0);
     detenerCargaAudio();
     borrarEstadoGuardado();
     anguloRef.current = 0;
@@ -170,7 +188,7 @@ export function useTombola(dibujarRef) {
     setGanador(null);
     setMensaje(null);
     dibujar(0);
-  }, [girando, dibujar, detenerCargaAudio]);
+  }, [girando, actualizarBarra, dibujar, detenerCargaAudio]);
 
   // ----------------------------------------------------------------- GIRO
 
@@ -268,21 +286,23 @@ export function useTombola(dibujarRef) {
       : Math.min(Math.max((performance.now() - inicioCargaRef.current) / MS_CARGA_MAX, 0), 1);
 
     cargandoRef.current = false;
-    setCargando(false);
-    setCarga(0);
+    nivelCargaRef.current = 0;
+    setNivelCarga(0);
+    actualizarBarra(0);
 
     detenerCargaAudio();
     reproducirSoltar();
     girar(fuerza);
-  }, [detenerCargaAudio, reproducirSoltar, girar]);
+  }, [actualizarBarra, detenerCargaAudio, reproducirSoltar, girar]);
 
   const iniciarCarga = useCallback(() => {
     if (cargandoRef.current || girando || restantes.length === 0 || ganador) return;
 
     cargandoRef.current = true;
     inicioCargaRef.current = performance.now();
-    setCargando(true);
-    setCarga(0);
+    nivelCargaRef.current = 1;
+    setNivelCarga(1);
+    actualizarBarra(0);
 
     prepararAudio();
     iniciarCargaAudio();
@@ -290,7 +310,13 @@ export function useTombola(dibujarRef) {
     const pasoCarga = () => {
       if (!cargandoRef.current) return;
       const progreso = Math.max(0, Math.min((performance.now() - inicioCargaRef.current) / MS_CARGA_MAX, 1));
-      setCarga(progreso);
+      actualizarBarra(progreso);
+
+      const nuevoNivel = nivelParaProgreso(progreso);
+      if (nuevoNivel !== nivelCargaRef.current) {
+        nivelCargaRef.current = nuevoNivel;
+        setNivelCarga(nuevoNivel);
+      }
 
       if (progreso >= 1) {
         animCargaRef.current = null;
@@ -301,7 +327,7 @@ export function useTombola(dibujarRef) {
     };
 
     animCargaRef.current = requestAnimationFrame(pasoCarga);
-  }, [girando, restantes.length, ganador, prepararAudio, iniciarCargaAudio, soltarCarga]);
+  }, [girando, restantes.length, ganador, actualizarBarra, prepararAudio, iniciarCargaAudio, soltarCarga]);
 
   const cancelarCarga = useCallback(() => {
     if (!cargandoRef.current) return;
@@ -310,10 +336,11 @@ export function useTombola(dibujarRef) {
       animCargaRef.current = null;
     }
     cargandoRef.current = false;
-    setCargando(false);
-    setCarga(0);
+    nivelCargaRef.current = 0;
+    setNivelCarga(0);
+    actualizarBarra(0);
     detenerCargaAudio();
-  }, [detenerCargaAudio]);
+  }, [actualizarBarra, detenerCargaAudio]);
 
 
   // Al salir un premio la rueda se reacomoda sin girar: otro sector queda bajo la flecha.
@@ -361,11 +388,12 @@ export function useTombola(dibujarRef) {
     historial,
     girando,
     cargando,
-    carga,
+    nivelCarga,
     ganador,
     estatus,
     premioSenalado,
     anguloRef,
+    barraRef,
     cargarArchivo,
     reiniciar,
     limpiarTodo,
