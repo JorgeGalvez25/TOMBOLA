@@ -6,6 +6,8 @@ export const rutaImagen = (archivo) => `${BASE}assets/img/${archivo}`;
 
 export const AUDIO_TICK = 'tick.mp3';
 export const AUDIO_POR_DEFECTO = 'aplausos.mp3';
+export const AUDIO_CARGA = 'carga_boton_5s_grave.wav';
+export const AUDIO_SOLTAR = 'soltar_resorte_toing.wav';
 export const IMAGEN_POR_DEFECTO = 'default.jpeg';
 export const IMAGEN_GRACIAS = 'gracias.jpg';
 
@@ -17,11 +19,14 @@ export const MS_ANUNCIO_ESTANDAR = 7000;
 // escenario, un segundo pulso nervioso cerraría el premio antes de poder leerlo.
 export const MS_BLOQUEO_CIERRE = 1500;
 
-// Parámetros del giro dirigido (el ganador ya está elegido antes de animar).
-export const MS_GIRO_MIN = 6000;
-export const MS_GIRO_MAX = 8500;
-export const VUELTAS_MIN = 5;
-export const VUELTAS_MAX = 8;
+// Parámetros del cargador por tiempo de presión y giro proporcional.
+export const MS_CARGA_MAX = 5000;
+export const VUELTAS_CARGA_MIN = 2.0;
+export const VUELTAS_CARGA_MAX = 10.0;
+export const VUELTAS_ALEATORIAS_MAX = 1.6;
+export const MS_GIRO_CARGA_MIN = 3800;
+export const MS_GIRO_CARGA_MAX = 9000;
+export const MS_GIRO_ALEATORIO_MAX = 600;
 export const MS_ENTRE_TICKS = 40;
 
 export const CLAVE_ALMACENAMIENTO = 'tombola-estado-v1';

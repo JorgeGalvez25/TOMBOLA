@@ -11,28 +11,42 @@ const ZONAS_PROPIAS = '.menu-content, .historial-panel, .card-ganador';
  * ya está sobre un control que responde a Enter por sí mismo, para no disparar
  * el giro dos veces.
  */
-export function useAtajoGiro(alGirar, activo) {
+export function useAtajoGiro(alIniciarCarga, alSoltarCarga, alCancelarCarga, activo) {
   useEffect(() => {
     if (!activo) return undefined;
 
     const alPulsar = (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
-      // Mantener la tecla pulsada no debe encadenar giros.
+      // Mantener la tecla pulsada no debe reiniciar la carga ni encadenar giros.
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
 
       const foco = document.activeElement;
       if (foco instanceof HTMLElement) {
         const etiqueta = foco.tagName;
         if (etiqueta === 'INPUT' || etiqueta === 'TEXTAREA' || etiqueta === 'SELECT') return;
-        // El navegador ya convierte Enter en un clic sobre el botón enfocado.
         if (etiqueta === 'BUTTON' || foco.closest(ZONAS_PROPIAS)) return;
       }
 
       e.preventDefault();
-      alGirar();
+      alIniciarCarga();
+    };
+
+    const alSoltar = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      alSoltarCarga();
+    };
+
+    const alPerderFoco = () => {
+      alCancelarCarga();
     };
 
     document.addEventListener('keydown', alPulsar);
-    return () => document.removeEventListener('keydown', alPulsar);
-  }, [alGirar, activo]);
+    document.addEventListener('keyup', alSoltar);
+    window.addEventListener('blur', alPerderFoco);
+    return () => {
+      document.removeEventListener('keydown', alPulsar);
+      document.removeEventListener('keyup', alSoltar);
+      window.removeEventListener('blur', alPerderFoco);
+    };
+  }, [alIniciarCarga, alSoltarCarga, alCancelarCarga, activo]);
 }

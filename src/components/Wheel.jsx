@@ -53,7 +53,16 @@ function dibujarEstadoVacio(ctx, lado) {
  * arcos y N textos 60 veces por segundo. Estando quieta se redibuja de forma
  * vectorial para que el texto quede nítido.
  */
-export default function Wheel({ premios, anguloRef, dibujarRef, puedeGirar, onGirar }) {
+export default function Wheel({
+  premios,
+  anguloRef,
+  dibujarRef,
+  puedeGirar,
+  temblando,
+  onIniciarCarga,
+  onSoltarCarga,
+  onCancelarCarga,
+}) {
   const contenedorRef = useRef(null);
   const canvasRef = useRef(null);
   const offscreenRef = useRef(null);
@@ -247,15 +256,21 @@ export default function Wheel({ premios, anguloRef, dibujarRef, puedeGirar, onGi
     <div
       className={`contenedor-tombola ${puedeGirar ? 'clicable' : ''}`}
       ref={contenedorRef}
-      // Con decenas de personas pasando al frente, dar un manotazo a la rueda es
-      // más natural que buscar el botón. El botón sigue ahí para teclado y
-      // lectores de pantalla, así que esta zona no necesita rol propio.
-      onClick={puedeGirar ? onGirar : undefined}
-      title={puedeGirar ? 'Toca la ruleta para girar' : undefined}
+      // Mantener presionada la ruleta carga la fuerza y al soltarla gira.
+      onPointerDown={puedeGirar ? (e) => {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        onIniciarCarga();
+      } : undefined}
+      onPointerUp={puedeGirar ? () => onSoltarCarga() : undefined}
+      onPointerCancel={puedeGirar ? () => onCancelarCarga() : undefined}
+      onContextMenu={puedeGirar ? (e) => e.preventDefault() : undefined}
+      title={puedeGirar ? 'Mantén presionada la ruleta para cargar y soltar' : undefined}
     >
       <div className="flecha" aria-hidden="true" />
       <canvas
         id="tombola"
+        className={temblando ? 'ruleta-temblando' : undefined}
         ref={canvasRef}
         width={Math.max(1, Math.round(lado * dpr))}
         height={Math.max(1, Math.round(lado * dpr))}
