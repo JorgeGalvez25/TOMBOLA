@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { CLAVE_ALMACENAMIENTO } from '../constantes.js';
 
 const ESTADO_VACIO = { originales: [], restantes: [], historial: [] };
 
@@ -7,9 +6,9 @@ const esArregloDePremios = (valor) =>
   Array.isArray(valor) && valor.every((p) => p && typeof p.nombre === 'string');
 
 /** Lee el estado guardado. Cualquier dato corrupto se descarta en silencio. */
-export function leerEstadoGuardado() {
+export function leerEstadoGuardado(clave) {
   try {
-    const crudo = localStorage.getItem(CLAVE_ALMACENAMIENTO);
+    const crudo = localStorage.getItem(clave);
     if (!crudo) return ESTADO_VACIO;
 
     const datos = JSON.parse(crudo);
@@ -26,16 +25,16 @@ export function leerEstadoGuardado() {
   }
 }
 
-export function borrarEstadoGuardado() {
+export function borrarEstadoGuardado(clave) {
   try {
-    localStorage.removeItem(CLAVE_ALMACENAMIENTO);
+    localStorage.removeItem(clave);
   } catch {
     // Modo privado o almacenamiento bloqueado: la app sigue funcionando sin persistir.
   }
 }
 
 /** Guarda el estado cada vez que cambia, sin romper si localStorage no está disponible. */
-export function usePersistencia(estado) {
+export function usePersistencia(clave, estado) {
   const [disponible, setDisponible] = useState(true);
 
   useEffect(() => {
@@ -43,9 +42,9 @@ export function usePersistencia(estado) {
     if (estado.originales.length === 0 && estado.historial.length === 0) return;
 
     try {
-      localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(estado));
+      localStorage.setItem(clave, JSON.stringify(estado));
     } catch {
       setDisponible(false);
     }
-  }, [estado, disponible]);
+  }, [clave, estado, disponible]);
 }

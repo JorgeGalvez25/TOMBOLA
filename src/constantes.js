@@ -29,7 +29,27 @@ export const MS_GIRO_CARGA_MAX = 9000;
 export const MS_GIRO_ALEATORIO_MAX = 600;
 export const MS_ENTRE_TICKS = 40;
 
-export const CLAVE_ALMACENAMIENTO = 'tombola-estado-v1';
+// Cada modo guarda su propio progreso: cambiar de modo no mezcla ni borra listas.
+export const MODOS = {
+  regalos: {
+    etiqueta: 'Regalos',
+    icono: '🎁',
+    clave: 'tombola-estado-v1',
+    soloNumero: false,
+    soloAplausos: false,
+  },
+  // Decide qué empleado pasa a la rifa de regalos: solo número y aplausos.
+  empleados: {
+    etiqueta: 'Empleados',
+    icono: '👥',
+    clave: 'tombola-empleados-v1',
+    soloNumero: true,
+    soloAplausos: true,
+  },
+};
+export const MODO_INICIAL = 'regalos';
+export const CLAVE_MODO = 'tombola-modo';
+export const MS_FUNDIDO_MODO = 400;
 
 // Paleta de la posada (cascanueces). Alterna tonos rojizos con no rojizos para
 // que los vecinos se distingan; el texto se elige claro u oscuro por sector.

@@ -10,7 +10,7 @@ import {
 // se restringen a un nombre plano con extensión conocida para que no puedan
 // salir de public/assets.
 const RE_AUDIO = /^[\w-]+(\.[\w-]+)*\.(mp3|ogg|wav|m4a)$/i;
-const RE_IMAGEN = /^[\w-]+(\.[\w-]+)*\.(jpe?g|png|webp|gif|avif)$/i;
+const RE_IMAGEN =/^[\w-]+(\.[\w-]+)*\.(jpe?g|png|webp|gif|avif)$/i;
 const RE_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 const archivoSeguro = (valor, regex, porDefecto) => {
@@ -24,7 +24,7 @@ const archivoSeguro = (valor, regex, porDefecto) => {
  * Convierte el JSON crudo en premios normalizados.
  * Nunca lanza: devuelve los premios válidos y la lista de problemas encontrados.
  */
-export function validarPremios(datosRaw) {
+export function validarPremios(datosRaw, { soloAplausos = false } = {}) {
   const errores = [];
 
   if (!Array.isArray(datosRaw)) {
@@ -73,7 +73,8 @@ export function validarPremios(datosRaw) {
       color,
       // Solo un color explícito del JSON se respeta; el resto se reparte por posición.
       colorFijo: RE_COLOR.test(colorCrudo),
-      audio: archivoSeguro(item.audio, RE_AUDIO, AUDIO_POR_DEFECTO),
+      // En modo empleados siempre suenan los aplausos, aunque el JSON traiga su propio audio.
+      audio: soloAplausos ? AUDIO_POR_DEFECTO : archivoSeguro(item.audio, RE_AUDIO, AUDIO_POR_DEFECTO),
       // El JSON original mezcla "Imagen" e "imagen".
       imagen: archivoSeguro(item.Imagen ?? item.imagen, RE_IMAGEN, IMAGEN_POR_DEFECTO),
     });

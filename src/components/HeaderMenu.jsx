@@ -3,6 +3,7 @@ import { usePantallaCompleta } from '../hooks/usePantallaCompleta.js';
 
 /** Barra superior: título, contador de avance y menú de opciones. */
 export default function HeaderMenu({
+  modo,
   hayDatos,
   girando,
   totalPremios,
@@ -64,7 +65,12 @@ export default function HeaderMenu({
 
   return (
     <header className="main-header">
-      <h1 id="tituloHeader">POSADA GRUPO IMAGENSOFT 2026</h1>
+      <h1 id="tituloHeader">
+        <span role="img" aria-label={`Modo ${modo.etiqueta}`} title={`Modo ${modo.etiqueta}`}>
+          {modo.icono}
+        </span>{' '}
+        POSADA GRUPO IMAGENSOFT 2026
+      </h1>
 
       <div className="header-derecha">
         {hayDatos && (

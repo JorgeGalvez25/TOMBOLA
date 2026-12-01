@@ -27,6 +27,10 @@ import {
   usePersistencia,
 } from './usePersistencia.js';
 
+// Al cambiar de modo la tómbola se remonta; sin esto la rueda volvería a 0 y la
+// flecha señalaría otro número distinto al que quedó.
+const angulosPorModo = new Map();
+
 function nivelParaProgreso(progreso) {
   if (progreso >= 0.9) return 4;
   if (progreso >= 0.75) return 3;
@@ -42,10 +46,12 @@ function nivelParaProgreso(progreso) {
  * de la física del giro ni de cuándo se detenga la animación.
  *
  * @param dibujarRef ref cuyo `.current` es la función de dibujo del canvas.
+ * @param modo configuración del modo activo (ver `MODOS` en constantes).
  */
-export function useTombola(dibujarRef) {
+export function useTombola(dibujarRef, modo) {
+  const { clave, soloAplausos } = modo;
   const guardado = useRef(null);
-  if (guardado.current === null) guardado.current = leerEstadoGuardado();
+  if (guardado.current === null) guardado.current = leerEstadoGuardado(clave);
 
   const [originales, setOriginales] = useState(guardado.current.originales);
   const [restantes, setRestantes] = useState(guardado.current.restantes);
@@ -56,7 +62,7 @@ export function useTombola(dibujarRef) {
   const [mensaje, setMensaje] = useState(null);
 
   const cargando = nivelCarga > 0;
-  const anguloRef = useRef(0);
+  const anguloRef = useRef(angulosPorModo.get(clave) ?? 0);
   const barraRef = useRef(null);
   const animacionRef = useRef(null);
   const animCargaRef = useRef(null);
@@ -65,7 +71,12 @@ export function useTombola(dibujarRef) {
   const inicioCargaRef = useRef(0);
   const ultimoSectorRef = useRef(-1);
   // Sector bajo la flecha: solo cambia al cruzar de sector, no en cada cuadro.
-  const [indiceFlecha, setIndiceFlecha] = useState(0);
+  const [indiceFlecha, setIndiceFlecha] = useState(
+    () => indiceBajoFlecha(anguloRef.current, guardado.current.restantes.length),
+  );
+
+  // Se guarda al desmontar (cambio de modo); durante el giro basta el ref.
+  useEffect(() => () => angulosPorModo.set(clave, anguloRef.current), [clave]);
 
   const {
     reproducirTick,
@@ -83,7 +94,7 @@ export function useTombola(dibujarRef) {
     if (restantes.length === 0) return;
     precargarAudios([...new Set(restantes.map((p) => p.audio))]);
   }, [restantes, precargarAudios]);
-  usePersistencia(useMemo(
+  usePersistencia(clave, useMemo(
     () => ({ originales, restantes, historial }),
     [originales, restantes, historial],
   ));
@@ -126,7 +137,7 @@ export function useTombola(dibujarRef) {
         return;
       }
 
-      const { premios, errores } = validarPremios(datosRaw);
+      const { premios, errores } = validarPremios(datosRaw, { soloAplausos });
 
       if (premios.length === 0) {
         setMensaje({ tipo: 'error', texto: errores.join(' ') });
@@ -147,7 +158,7 @@ export function useTombola(dibujarRef) {
     };
 
     reader.readAsText(file);
-  }, [prepararAudio]);
+  }, [prepararAudio, soloAplausos]);
 
   const reiniciar = useCallback(() => {
     if (originales.length === 0 || girando) return;
@@ -180,7 +191,7 @@ export function useTombola(dibujarRef) {
     setNivelCarga(0);
     actualizarBarra(0);
     detenerCargaAudio();
-    borrarEstadoGuardado();
+    borrarEstadoGuardado(clave);
     anguloRef.current = 0;
     setOriginales([]);
     setRestantes([]);
@@ -188,7 +199,7 @@ export function useTombola(dibujarRef) {
     setGanador(null);
     setMensaje(null);
     dibujar(0);
-  }, [girando, actualizarBarra, dibujar, detenerCargaAudio]);
+  }, [clave, girando, actualizarBarra, dibujar, detenerCargaAudio]);
 
   // ----------------------------------------------------------------- GIRO
 

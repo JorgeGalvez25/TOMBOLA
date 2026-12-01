@@ -6,7 +6,7 @@ import Confeti from './Confeti.jsx';
  * Anuncio del ganador. Es un diálogo modal real: atrapa el foco, se cierra con
  * Escape y devuelve el foco al elemento que lo abrió.
  */
-export default function WinnerModal({ ganador, fotoDe, onCerrar }) {
+export default function WinnerModal({ ganador, fotoDe, soloNumero, onCerrar }) {
   const cajaRef = useRef(null);
   const botonRef = useRef(null);
   const focoPrevioRef = useRef(null);
@@ -88,24 +88,32 @@ export default function WinnerModal({ ganador, fotoDe, onCerrar }) {
       >
         <h2 className="titulo-anuncio" id="titulo-ganador">¡FELICIDADES!</h2>
 
-        <div className="contenedor-img">
-          <img
-            src={fotoDe(premio.imagen)}
-            alt={`Premio: ${premio.nombre}`}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = rutaImagen(IMAGEN_POR_DEFECTO);
-            }}
-          />
-        </div>
+        {soloNumero ? (
+          <h3 className="nombre-premio numero-grande" id="nombre-ganador">
+            {premio.numero || premio.nombre}
+          </h3>
+        ) : (
+          <>
+            <div className="contenedor-img">
+              <img
+                src={fotoDe(premio.imagen)}
+                alt={`Premio: ${premio.nombre}`}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = rutaImagen(IMAGEN_POR_DEFECTO);
+                }}
+              />
+            </div>
 
-        <h3 className="nombre-premio" id="nombre-ganador">
-          {premio.numero && premio.nombre === premio.numero
-            ? `Número ${premio.numero}`
-            : premio.nombre}
-        </h3>
-        {premio.descripcion && (
-          <p className="descripcion-premio">{premio.descripcion}</p>
+            <h3 className="nombre-premio" id="nombre-ganador">
+              {premio.numero && premio.nombre === premio.numero
+                ? `Número ${premio.numero}`
+                : premio.nombre}
+            </h3>
+            {premio.descripcion && (
+              <p className="descripcion-premio">{premio.descripcion}</p>
+            )}
+          </>
         )}
 
         <button
@@ -119,7 +127,7 @@ export default function WinnerModal({ ganador, fotoDe, onCerrar }) {
         </button>
         <p className="instruccion">
           {aceptaCierre
-            ? 'Pulsa Enter para continuar con el siguiente premio'
+            ? `Pulsa Enter para continuar con el siguiente ${soloNumero ? 'número' : 'premio'}`
             : 'Un momento…'}
         </p>
       </div>
