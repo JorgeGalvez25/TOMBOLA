@@ -7,6 +7,8 @@ import {
   MS_GIRO_ALEATORIO_MAX,
   MS_GIRO_CARGA_MAX,
   MS_GIRO_CARGA_MIN,
+  MS_SUSPENSO_FLECHA,
+  PROB_SUSPENSO_FLECHA,
   VUELTAS_ALEATORIAS_MAX,
   VUELTAS_CARGA_MAX,
   VUELTAS_CARGA_MIN,
@@ -64,6 +66,7 @@ export function useTombola(dibujarRef, modo) {
   const cargando = nivelCarga > 0;
   const anguloRef = useRef(angulosPorModo.get(clave) ?? 0);
   const barraRef = useRef(null);
+  const flechaRef = useRef(null);
   const animacionRef = useRef(null);
   const animCargaRef = useRef(null);
   const cargandoRef = useRef(false);
@@ -109,6 +112,13 @@ export function useTombola(dibujarRef, modo) {
     const el = barraRef.current;
     if (el) {
       el.style.transform = `translate3d(0, ${(1 - progreso) * 100}%, 0)`;
+    }
+  }, []);
+
+  const actualizarFlecha = useCallback((grados) => {
+    const el = flechaRef.current;
+    if (el) {
+      el.style.transform = `translate3d(0, -50%, 0) rotate(${grados.toFixed(2)}deg)`;
     }
   }, []);
 
@@ -203,7 +213,7 @@ export function useTombola(dibujarRef, modo) {
 
   // ----------------------------------------------------------------- GIRO
 
-  const finalizar = useCallback((indice) => {
+  const finalizar = useCallback((indice, anguloFinal) => {
     const total = restantes.length;
     const premio = restantes[indice];
     if (!premio) {
@@ -211,7 +221,8 @@ export function useTombola(dibujarRef, modo) {
       return;
     }
 
-    dibujar(anguloParaIndice(indice, total));
+    dibujar(anguloFinal ?? anguloParaIndice(indice, total));
+    actualizarFlecha(0);
     setIndiceFlecha(indice);
     setGirando(false);
 
@@ -226,7 +237,7 @@ export function useTombola(dibujarRef, modo) {
       indice,
       tieneAudioPropio: premio.audio !== AUDIO_POR_DEFECTO,
     });
-  }, [restantes, dibujar, reproducirPremio]);
+  }, [restantes, dibujar, actualizarFlecha, reproducirPremio]);
 
   const girar = useCallback((fuerzaRaw = 0.25) => {
     const total = restantes.length;
@@ -244,46 +255,131 @@ export function useTombola(dibujarRef, modo) {
     const vueltasTotal = vueltasBase + aleatorioEntre(0, VUELTAS_ALEATORIAS_MAX);
     const casillas = Math.max(1, Math.round(vueltasTotal * total));
 
+    const arco = arcoDe(total);
     const anguloInicial = normalizar(anguloRef.current);
     const indiceActual = indiceBajoFlecha(anguloInicial, total);
     const indiceGanador = (((indiceActual - casillas) % total) + total) % total;
-    const destino = anguloParaIndice(indiceGanador, total);
+
+    // En algunos giros la rueda se frena al borde: al azar rebota o vence la flecha y pasa.
+    const tieneSuspenso = total >= 4 && aleatorioEntre(0, 1) < PROB_SUSPENSO_FLECHA;
+    const modoSuspenso = !tieneSuspenso ? null : (aleatorioEntre(0, 1) < 0.5 ? 'rebote' : 'cruce');
+
+    // Posición de reposo natural dentro del sector ganador (sin caer siempre al centro).
+    const desfaseFinal = modoSuspenso === 'rebote'
+      ? aleatorioEntre(0.12, 0.32) * arco
+      : modoSuspenso === 'cruce'
+        ? -aleatorioEntre(0.14, 0.34) * arco
+        : aleatorioEntre(-0.36, 0.36) * arco;
+
+    const destino = normalizar(anguloParaIndice(indiceGanador, total) + desfaseFinal);
     const diferencia = normalizar(destino - anguloInicial);
-    const anguloObjetivo = casillas * arcoDe(total);
+    const anguloObjetivo = casillas * arco;
     const vueltasExtra = Math.max(0, Math.round((anguloObjetivo - diferencia) / TAU));
     const delta = diferencia + vueltasExtra * TAU;
     const duracion =
       MS_GIRO_CARGA_MIN +
       fuerza * (MS_GIRO_CARGA_MAX - MS_GIRO_CARGA_MIN) +
       aleatorioEntre(0, MS_GIRO_ALEATORIO_MAX);
+
+    const ventanaTension = 0.48 * arco;
+    const desfaseBorde = modoSuspenso === 'rebote'
+      ? 0.48 * arco - desfaseFinal
+      : modoSuspenso === 'cruce'
+        ? -0.52 * arco - desfaseFinal
+        : 0;
+    const deltaHastaPico = delta + desfaseBorde;
+    const anguloPico = anguloInicial + deltaHastaPico;
+
     const inicio = performance.now();
+    let ultimoCuadro = inicio;
+    let flechaAngulo = 0;
+    let flechaVel = 0;
+    let uCruce = null;
 
     ultimoSectorRef.current = -1;
     setGirando(true);
 
     const paso = (ahora) => {
-      const t = Math.min((ahora - inicio) / duracion, 1);
+      const dt = Math.min((ahora - ultimoCuadro) / 1000, 0.05);
+      ultimoCuadro = ahora;
 
-      const angulo = anguloInicial + delta * easeOutQuart(t);
-      dibujar(angulo, true);
+      const transcurrido = ahora - inicio;
+      if (transcurrido < duracion) {
+        const t = transcurrido / duracion;
+        const angulo = anguloInicial + deltaHastaPico * easeOutQuart(t);
+        dibujar(angulo, true);
 
-      const sector = indiceBajoFlecha(angulo, total);
-      if (t < 1 && sector !== ultimoSectorRef.current) {
-        reproducirTick();
-        ultimoSectorRef.current = sector;
-        setIndiceFlecha(sector);
-      }
+        const sector = indiceBajoFlecha(angulo, total);
+        if (sector !== ultimoSectorRef.current) {
+          reproducirTick();
+          ultimoSectorRef.current = sector;
+          setIndiceFlecha(sector);
+          // Cada separador empuja la punta de la flecha hacia abajo.
+          flechaAngulo = Math.max(-28, Math.min(flechaAngulo, -10) - 12);
+          flechaVel = -130;
+        }
 
-      if (t < 1) {
+        // Resorte amortiguado que devuelve la flecha hacia su reposo entre ticks.
+        const acc = -260 * flechaAngulo - 18 * flechaVel;
+        flechaVel += acc * dt;
+        flechaAngulo += flechaVel * dt;
+
+        // Al acercarse al límite en modo suspenso, el separador dobla la flecha.
+        let anguloVisual = flechaAngulo;
+        if (modoSuspenso) {
+          const faltante = anguloPico - angulo;
+          if (faltante < ventanaTension) {
+            const presion = 1 - Math.max(0, faltante / ventanaTension);
+            const tension = -26 * Math.pow(presion, 1.4);
+            anguloVisual = Math.min(anguloVisual, tension);
+          }
+        }
+        actualizarFlecha(anguloVisual);
+
         animacionRef.current = requestAnimationFrame(paso);
-      } else {
-        animacionRef.current = null;
-        finalizar(indiceGanador);
+        return;
       }
+
+      if (modoSuspenso) {
+        const u = Math.min((transcurrido - duracion) / MS_SUSPENSO_FLECHA, 1);
+        const progreso = 0.5 - 0.5 * Math.cos(Math.PI * u);
+        const angulo = anguloPico - desfaseBorde * progreso;
+        dibujar(angulo, true);
+
+        let anguloFlecha;
+        if (modoSuspenso === 'rebote') {
+          // La flecha se endereza empujando la rueda de vuelta al centro del sector ganador.
+          anguloFlecha = -26 * (1 - u) * Math.cos(u * Math.PI * 1.15);
+        } else {
+          // La rueda vence la flecha y cae en el siguiente sector con un último tick.
+          const sector = indiceBajoFlecha(angulo, total);
+          if (sector !== ultimoSectorRef.current) {
+            reproducirTick();
+            ultimoSectorRef.current = sector;
+            setIndiceFlecha(sector);
+            if (uCruce === null) uCruce = u;
+          }
+          if (uCruce === null) {
+            anguloFlecha = Math.max(-30, -26 - 20 * u);
+          } else {
+            const v = uCruce < 1 ? (u - uCruce) / (1 - uCruce) : 1;
+            anguloFlecha = -28 * Math.exp(-4.5 * v) * Math.cos(v * Math.PI * 2.5);
+          }
+        }
+        actualizarFlecha(anguloFlecha);
+
+        if (u < 1) {
+          animacionRef.current = requestAnimationFrame(paso);
+          return;
+        }
+      }
+
+      animacionRef.current = null;
+      finalizar(indiceGanador, destino);
     };
 
     animacionRef.current = requestAnimationFrame(paso);
-  }, [restantes, girando, ganador, prepararAudio, finalizar, dibujar, reproducirTick]);
+  }, [restantes, girando, ganador, prepararAudio, finalizar, dibujar, actualizarFlecha, reproducirTick]);
 
   const soltarCarga = useCallback((fuerzaForzada) => {
     if (!cargandoRef.current) return;
@@ -302,7 +398,7 @@ export function useTombola(dibujarRef, modo) {
     actualizarBarra(0);
 
     detenerCargaAudio();
-    reproducirSoltar();
+    reproducirSoltar(fuerza);
     girar(fuerza);
   }, [actualizarBarra, detenerCargaAudio, reproducirSoltar, girar]);
 
@@ -405,6 +501,7 @@ export function useTombola(dibujarRef, modo) {
     premioSenalado,
     anguloRef,
     barraRef,
+    flechaRef,
     cargarArchivo,
     reiniciar,
     limpiarTodo,

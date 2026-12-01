@@ -28,6 +28,7 @@ export default function TombolaPro({ modo, etiquetaOtroModo, onCambiarModo }) {
     premioSenalado,
     anguloRef,
     barraRef,
+    flechaRef,
     cargarArchivo,
     reiniciar,
     limpiarTodo,
@@ -123,6 +124,7 @@ export default function TombolaPro({ modo, etiquetaOtroModo, onCambiarModo }) {
             premios={restantes}
             anguloRef={anguloRef}
             dibujarRef={dibujarRef}
+            flechaRef={flechaRef}
             puedeGirar={puedeGirar}
             temblando={nivelCarga >= 3}
             onIniciarCarga={iniciarCarga}

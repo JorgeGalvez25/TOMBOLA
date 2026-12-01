@@ -9,17 +9,32 @@ import {
   rutaImagen,
 } from '../constantes.js';
 
-function detenerFuente(fuenteRef) {
-  const fuente = fuenteRef.current;
-  if (!fuente) return;
-  fuenteRef.current = null;
+function detenerFuente(nodoRef, fadeSeg = 0) {
+  const nodo = nodoRef.current;
+  nodoRef.current = null;
+  if (!nodo) return;
+  const { source, gain } = nodo;
+
+  if (gain && fadeSeg > 0) {
+    try {
+      const ahora = gain.context.currentTime;
+      gain.gain.cancelScheduledValues(ahora);
+      gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), ahora);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ahora + fadeSeg);
+      source.stop(ahora + fadeSeg + 0.005);
+      return;
+    } catch {
+      // Si el contexto ya se cerró, se detiene de forma directa abajo.
+    }
+  }
+
   try {
-    fuente.stop();
+    source.stop();
   } catch {
     // La fuente ya pudo haber terminado.
   }
   try {
-    fuente.disconnect();
+    source.disconnect();
   } catch {
     // Ignorar si ya estaba desconectada.
   }
@@ -102,7 +117,7 @@ export function useAudio() {
     source.connect(gain);
     gain.connect(ctx.destination);
     source.start(0, offset);
-    return source;
+    return { source, gain };
   }, [obtenerContexto]);
 
   const reproducirTick = useCallback(() => {
@@ -121,7 +136,7 @@ export function useAudio() {
 
   const detenerCargaAudio = useCallback(() => {
     cargaTokenRef.current += 1;
-    detenerFuente(fuenteCargaRef);
+    detenerFuente(fuenteCargaRef, 0.035);
   }, []);
 
   const iniciarCargaAudio = useCallback(() => {
@@ -144,16 +159,21 @@ export function useAudio() {
     });
   }, [detenerCargaAudio, obtenerContexto, cargarBuffer, reproducirBuffer]);
 
-  const reproducirSoltar = useCallback(() => {
+  const reproducirSoltar = useCallback((fuerzaRaw = 0.5) => {
     obtenerContexto();
+    const fuerza = Math.min(Math.max(fuerzaRaw, 0), 1);
+    const opciones = {
+      volumen: 0.68 + fuerza * 0.32,
+      playbackRate: 0.82 + fuerza * 0.43,
+    };
     const buffer = buffersRef.current.get(AUDIO_SOLTAR);
     if (buffer) {
-      reproducirBuffer(buffer, { volumen: 1.0 });
+      reproducirBuffer(buffer, opciones);
       return;
     }
 
     cargarBuffer(AUDIO_SOLTAR).then((decodificado) => {
-      if (decodificado) reproducirBuffer(decodificado, { volumen: 1.0 });
+      if (decodificado) reproducirBuffer(decodificado, opciones);
     });
   }, [obtenerContexto, cargarBuffer, reproducirBuffer]);
 

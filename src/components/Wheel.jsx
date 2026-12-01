@@ -57,6 +57,7 @@ export default function Wheel({
   premios,
   anguloRef,
   dibujarRef,
+  flechaRef,
   puedeGirar,
   temblando,
   onIniciarCarga,
@@ -267,7 +268,7 @@ export default function Wheel({
       onContextMenu={puedeGirar ? (e) => e.preventDefault() : undefined}
       title={puedeGirar ? 'Mantén presionada la ruleta para cargar y soltar' : undefined}
     >
-      <div className="flecha" aria-hidden="true" />
+      <div className="flecha" ref={flechaRef} aria-hidden="true" />
       <canvas
         id="tombola"
         className={temblando ? 'ruleta-temblando' : undefined}

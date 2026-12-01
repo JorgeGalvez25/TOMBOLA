@@ -7,7 +7,7 @@ export const rutaImagen = (archivo) => `${BASE}assets/img/${archivo}`;
 export const AUDIO_TICK = 'tick.mp3';
 export const AUDIO_POR_DEFECTO = 'aplausos.mp3';
 export const AUDIO_CARGA = 'carga_boton_5s_grave.wav';
-export const AUDIO_SOLTAR = 'soltar_resorte_toing.wav';
+export const AUDIO_SOLTAR = 'soltar_arranque_rueda.wav';
 export const IMAGEN_POR_DEFECTO = 'default.jpeg';
 export const IMAGEN_GRACIAS = 'gracias.jpg';
 
@@ -28,6 +28,8 @@ export const MS_GIRO_CARGA_MIN = 3800;
 export const MS_GIRO_CARGA_MAX = 9000;
 export const MS_GIRO_ALEATORIO_MAX = 600;
 export const MS_ENTRE_TICKS = 40;
+export const PROB_SUSPENSO_FLECHA = 0.28;
+export const MS_SUSPENSO_FLECHA = 540;
 
 // Cada modo guarda su propio progreso: cambiar de modo no mezcla ni borra listas.
 export const MODOS = {
